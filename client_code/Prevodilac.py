@@ -235,7 +235,7 @@ STEMS = {
     'deča': 'dječa', 'dečj': 'dječij', 'done': 'donije',
     'dozv': 'dozv', 'dvem': 'dvjem', 'gnev': 'gnjev',
     'greh': 'grijeh', 'hleb': 'hljeb', 'htel': 'htjel',
-    'isec': 'isijec', 'izbe': 'izbje', 'koen': 'korijen',
+    'isec': 'isijec', 'izbe': 'izbje', 'izel' : 'iźel','koren': 'korijen',
     'leka': 'lijeka', 'leku': 'lijeku', 'lenj': 'lijen',
     'letv': 'letv', 'leva': 'lijeva', 'leve': 'lijeve',
     'levi': 'lijevi', 'levo': 'lijevo', 'levu': 'lijevu',
