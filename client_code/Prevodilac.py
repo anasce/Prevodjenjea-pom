@@ -162,7 +162,7 @@ STEMS = {
     'devet': 'devet', 'devoj': 'djevoj', 'dečač': 'dječač',
     'dodel': 'dodjel', 'donel': 'donijel', 'dones': 'dones',
     'goret': 'gorjet', 'gorel': 'gorjel', 'greja': 'grija',
-    'greši': 'griješi', 'grešn': 'griješn', 'hlepč': 'hljepč',
+    'greši': 'griješi', 'grešn': 'griješn', 'hlepč': 'hljepč','izest' : 'iźest',
     'inves': 'inves', 'isten': 'isten', 'izmer': 'izmjer',
     'izned': 'izned', 'iznet': 'iznijet', 'izves': 'izvjes',
     'izveš': 'izvješ', 'kamer': 'kamer', 'karak': 'karak',
