@@ -43,7 +43,7 @@ class Form1(Form1Template):
   def text_area_1_change(self, **event_args):
     if not self.server_je_budan and len(self.text_area_1.text.strip()) >= 2:
       self.server_je_budan = True
-      #Prevodilac.probudi_server()
+      Prevodilac.probudi_server()
 
   @handle("button_1", "click")
   def button_1_click(self, **event_args):
