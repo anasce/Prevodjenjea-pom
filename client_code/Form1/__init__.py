@@ -15,7 +15,7 @@ class Form1(Form1Template):
 
     self.akcije_panel = FlowPanel(align="left")
 
-        self.copy_btn = Button(
+    self.copy_btn = Button(
       text="",
       icon="fa:copy",
       tooltip="Kopiraj prevedeni tekst",
