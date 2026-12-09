@@ -50,19 +50,19 @@ class Form1(Form1Template):
     if not self.text_area_1.text.strip():
       return
 
-    import time
+    #import time
     self.button_1.enabled = False
 
-    t0 = time.time()
+    #t0 = time.time()
     result = Prevodilac.ijekavizuj_tekst(self.text_area_1.text)
-    t1 = time.time()
+    #t1 = time.time()
 
     self.text_area_2.text = result
-    t2 = time.time()
+    #t2 = time.time()
 
-    msg = f"Prevod: {round((t1 - t0) * 1000)} ms | UI upis: {round((t2 - t1) * 1000)} ms"
-    print(msg)
-    Notification(msg, timeout=8).show()
+    #msg = f"Prevod: {round((t1 - t0) * 1000)} ms | UI upis: {round((t2 - t1) * 1000)} ms"
+    #print(msg)
+    #Notification(msg, timeout=8).show()
 
     self.button_1.enabled = True
 
