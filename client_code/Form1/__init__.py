@@ -15,16 +15,18 @@ class Form1(Form1Template):
 
     self.akcije_panel = FlowPanel(align="left")
 
-    self.copy_btn = Button(
-      text="Kopiraj",
+        self.copy_btn = Button(
+      text="",
       icon="fa:copy",
+      tooltip="Kopiraj prevedeni tekst",
       role="secondary-color"
     )
     self.copy_btn.set_event_handler("click", self.kopiraj_tekst)
 
     self.clear_btn = Button(
-      text="Obriši",
-      icon="fa:trash"
+      text="",
+      icon="fa:trash",
+      tooltip="Obriši sve"
     )
     self.clear_btn.set_event_handler("click", self.obrisi_tekst)
 
