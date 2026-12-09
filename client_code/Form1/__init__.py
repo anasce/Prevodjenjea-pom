@@ -61,6 +61,7 @@ class Form1(Form1Template):
     t2 = time.time()
 
     print("Prevod:", round((t1 - t0) * 1000), "ms | UI upis:", round((t2 - t1) * 1000), "ms")
+    Notification(msg, timeout=8).show()
     self.button_1.enabled = True
 
 import anvil.js
