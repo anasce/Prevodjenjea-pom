@@ -12,6 +12,29 @@ class Form1(Form1Template):
     
     self.column_panel_1.role = None
     self.column_panel_1.visible = True
+
+        self.akcije_panel = FlowPanel(align="left")
+    
+    self.copy_btn = Button(
+        text="Kopiraj",
+        icon="fa:copy",
+        role="secondary-color"
+    )
+    self.copy_btn.set_event_handler("click", self.kopiraj_tekst)
+    
+    self.clear_btn = Button(
+        text="Obriši",
+        icon="fa:trash"
+    )
+    self.clear_btn.set_event_handler("click", self.obrisi_tekst)
+    
+    self.brojac_label = Label(text="0 karaktera | 0 riječi", foreground="#666666")
+    
+    self.akcije_panel.add_component(self.copy_btn)
+    self.akcije_panel.add_component(self.clear_btn)
+    self.akcije_panel.add_component(self.brojac_label)
+    self.column_panel_1.add_component(self.akcije_panel)
+
     
     self.donji_razmak = Spacer(height=55)
     self.column_panel_1.add_component(self.donji_razmak)
@@ -43,12 +66,30 @@ class Form1(Form1Template):
   def text_area_1_change(self, **event_args):
     if not self.server_je_budan and len(self.text_area_1.text.strip()) >= 2:
       self.server_je_budan = True
+      self.azuriraj_brojac(self.text_area_1.text)
       #Prevodilac.probudi_server()
 
   @handle("button_1", "click")
   def button_1_click(self, **event_args):
     if not self.text_area_1.text.strip():
       return
+  def azuriraj_brojac(self, tekst):
+    br_karaktera = len(tekst)
+    br_rijeci = len(tekst.split()) if tekst.strip() else 0
+    self.brojac_label.text = f"{br_karaktera} karaktera | {br_rijeci} riječi"
+
+  def kopiraj_tekst(self, **event_args):
+    tekst = self.text_area_2.text or ""
+    if not tekst.strip():
+      return
+    import anvil.js
+    anvil.js.window.navigator.clipboard.writeText(tekst)
+    Notification("Prevedeni tekst je kopiran!", timeout=2).show()
+
+  def obrisi_tekst(self, **event_args):
+    self.text_area_1.text = ""
+    self.text_area_2.text = ""
+    self.azuriraj_brojac("")
 
     #import time
     self.button_1.enabled = False
@@ -58,6 +99,8 @@ class Form1(Form1Template):
     #t1 = time.time()
 
     self.text_area_2.text = result
+    self.azuriraj_brojac(result)
+
     #t2 = time.time()
 
     #msg = f"Prevod: {round((t1 - t0) * 1000)} ms | UI upis: {round((t2 - t1) * 1000)} ms"
