@@ -871,5 +871,9 @@ def probudi_server():
     pass
  
 def ijekavizuj_tekst(ulazni_tekst):
-    try: return zamijeni_rijeci(ulazni_tekst) if ulazni_tekst else ""
-    except Exception as e: print(f"Greška: {e}"); return ulazni_tekst
+    try:
+        return prevedi_cijeli_tekst(ulazni_tekst) if ulazni_tekst else ""
+    except Exception as e:
+        print("Greška:", e)
+        return ulazni_tekst
+
