@@ -30,8 +30,9 @@ class Form1(Form1Template):
     self.clear_btn.set_event_handler("click", self.obrisi_tekst)
 
     self.broji_btn = Button(
-      text="",
-      icon="fa:list-ol",
+      text="Aa",
+      icon=None,
+      bold=True,
       tooltip="Izbroj karaktere, slova i riječi"
     )
     self.broji_btn.set_event_handler("click", self.izbroj_na_klik)
