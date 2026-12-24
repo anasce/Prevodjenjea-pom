@@ -320,20 +320,17 @@ STEM_FRAZE = {
 
 
 }
+SLOVA_LAT_CIR = r'a-zA-ZčćžšđČĆŽŠĐŚśа-яА-ЯђјљњћџЂЈЉЊЋЏ'
+
 NE_IJEKAVIZIRAJ_FRAZE = [
-    r'crven[a-zčćžšđ]*\s+zvezd[a-zčćžšđ]*',
-    r'црвен[а-яђјљњћџ]*\s+звезд[а-яђјљњћџ]*',
-    # r'dečan[a-zčćžšđ]*\s+ulic[a-zčćžšđ]*',
-    # r'дечан[а-яђјљњћџ]*\s+улиц[а-яђјљњћџ]*'
+    r'[Cc][Rr][Vv][Ee][Nn][' + SLOVA_LAT_CIR + r']*\s+[Zz][Vv][Ee][Zz][Dd][' + SLOVA_LAT_CIR + r']*',
+    r'[Цц][Рр][Вв][Ее][Нн][' + SLOVA_LAT_CIR + r']*\s+[Зз][Вв][Ее][Зз][Дд][' + SLOVA_LAT_CIR + r']*',
 ]
 
-
-
-
 ZASTICENE_FRAZE_REGEX = re.compile(
-    r'\b(?:' + '|'.join(NE_IJEKAVIZIRAJ_FRAZE) + r')\b',
-    re.IGNORECASE
+    r'(?<![\wčćžšđČĆŽŠĐа-яА-ЯђјљњћџЂЈЉЊЋЏ])(?:' + '|'.join(NE_IJEKAVIZIRAJ_FRAZE) + r')(?![\wčćžšđČĆŽŠĐа-яА-ЯђјљњћџЂЈЉЊЋЏ])'
 )
+
 
 KONTEKST_MAPE = [
     {'ekavski': {'sedela', 'sedeli', 'sedeo', 'sedio', 'sede', 'sedu', 'sedi', 'sedog', 'sedoh', 'sedeti', 'sedenje', 'sedenju', 'sedite','seda'},
