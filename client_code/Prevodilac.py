@@ -626,7 +626,11 @@ IMENA_IZUZECI_REGEX = re.compile(
 
 DOZVOLJENI_VELIKO_REGEX = re.compile(r'^(?:nemci|nemcima|nemaca|belil|verova)')
 
-STEMS_SORTED = sorted(STEMS.keys(), key=len, reverse=True)
+
+STEMS_REGEX = re.compile(
+    '|'.join(re.escape(k) for k in sorted(STEMS.keys(), key=len, reverse=True))
+)
+
 # STEMS_REGEX je obrisan!
 
 PREKOMPAJLOVANE_FRAZE = None
@@ -773,15 +777,16 @@ def _rijesi_kontekstnu_rijec(rijec_lat, r_low, tokeni, indeks, formatiraj):
     return formatiraj(rijec_lat, baza.get(r_low, r_low))
 
 
-# Umjesto STEMS_REGEX koristimo čistu listu sortiranu po dužini:
-#STEMS_SORTED = sorted(STEMS.keys(), key=len, reverse=True)
+STEMS_REGEX = re.compile(
+    '|'.join(re.escape(k) for k in sorted(STEMS.keys(), key=len, reverse=True))
+)
 
 def _nadji_korijen(tekst_low):
-    for k in STEMS_SORTED:
-        idx = tekst_low.find(k)
-        if idx != -1:
-            return k, idx
+    m = STEMS_REGEX.search(tekst_low)
+    if m:
+        return m.group(0), m.start()
     return None, -1
+
 
 def _zamijeni_eo_zavrsetak(rijec_lat, formatiraj):
     osnova = rijec_lat[:-2]
@@ -827,10 +832,9 @@ def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_e
         return _zamijeni_eo_zavrsetak(rijec_lat, formatiraj), False
     return _zamijeni_po_korijenu(rijec_lat, r_low, formatiraj), False
 
-KORIJENI_BEZ_E = tuple(
-    k for k, v in list(EXACT.items()) + list(STEMS.items())
-    if 'e' not in k and k != v
-)
+
+
+RIJECI_BEZ_E = frozenset({'nisu', 'sutra'})
 
 def zamijeni_rijeci(tekst, poznata_imena=None):
     if not tekst:
@@ -851,24 +855,13 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             continue
         if not _ima_e(dio):
             r_temp = (cirilica_u_latinicu(dio) if _ima_cir(dio) else dio).lower()
-            if not any(k in r_temp for k in KORIJENI_BEZ_E):
-                if not je_all_caps and len(RIJEC_KES) < MAX_KES_VELICINA:
-                    RIJEC_KES[dio] = dio
+            if r_temp not in RIJECI_BEZ_E and not r_temp.startswith('sutra'):
                 rezultat.append(dio)
                 continue
 
-
-
         je_cirilica = _ima_cir(dio)
-        
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
         r_low = rijec_lat.lower()
-
-        if "e" not in r_low and not any(k in r_low for k in KORIJENI_BEZ_E):
-            if not je_all_caps and len(RIJEC_KES) < MAX_KES_VELICINA:
-                RIJEC_KES[dio] = dio
-            rezultat.append(dio)
-            continue
 
         je_dvosmisleno_ime = False
         preskoci_exact_i_stems = False
@@ -894,14 +887,12 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         else:
             izlaz = tekst_ijekavski
 
-
         if not je_all_caps and not je_kontekstna and not je_dvosmisleno_ime and len(RIJEC_KES) < MAX_KES_VELICINA:
             RIJEC_KES[dio] = izlaz
 
         rezultat.append(izlaz)
 
     return "".join(rezultat)
-
 # --- OBRADA TEKSTA PISANOG VELIKIM SLOVIMA (NASLOVI I ALL CAPS PASUSI) ---
 
 PREZIMENA_SUFIKSI_REGEX = re.compile(
