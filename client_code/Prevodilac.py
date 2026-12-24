@@ -10,7 +10,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaee',
+EXACT = {'anae': 'anaeeeeee',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -1040,10 +1040,10 @@ def probudi_server():
     # Samim tim što je klijent pozove, Anvil mora da podigne Python i učita cijeli ovaj modul u memoriju.
     pass
  
-def ijekavizuj_tekst(ulazni_tekst):
+def ijekavizuj_tekst(tekst):
     try:
-        return prevedi_cijeli_tekst(ulazni_tekst) if ulazni_tekst else ""
+        return prevedi_cijeli_tekst(tekst)
     except Exception as e:
-        print(f"Greška: {e}")
-        return ulazni_tekst
+        return f"[GREŠKA: {type(e).__name__}: {e}]\n\n" + tekst
+
            
