@@ -10,7 +10,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeeeee',
+EXACT = {'anae': 'anaee',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -327,9 +327,7 @@ NE_IJEKAVIZIRAJ_FRAZE = [
     r'[Цц][Рр][Вв][Ее][Нн][' + SLOVA_LAT_CIR + r']*\s+[Зз][Вв][Ее][Зз][Дд][' + SLOVA_LAT_CIR + r']*',
 ]
 
-ZASTICENE_FRAZE_REGEX = re.compile(
-    r'(?<![\wčćžšđČĆŽŠĐа-яА-ЯђјљњћџЂЈЉЊЋЏ])(?:' + '|'.join(NE_IJEKAVIZIRAJ_FRAZE) + r')(?![\wčćžšđČĆŽŠĐа-яА-ЯђјљњћџЂЈЉЊЋЏ])'
-)
+ZASTICENE_FRAZE_REGEX = None
 
 
 KONTEKST_MAPE = [
@@ -627,11 +625,7 @@ IMENA_IZUZECI_REGEX = re.compile(
 DOZVOLJENI_VELIKO_REGEX = re.compile(r'^(?:nemci|nemcima|nemaca|belil|verova)')
 
 
-STEMS_REGEX = re.compile(
-    '|'.join(re.escape(k) for k in sorted(STEMS.keys(), key=len, reverse=True))
-)
 
-# STEMS_REGEX je obrisan!
 
 PREKOMPAJLOVANE_FRAZE = None
 
@@ -781,16 +775,19 @@ def _rijesi_kontekstnu_rijec(rijec_lat, r_low, tokeni, indeks, formatiraj):
 
 STEM_DUZINE = tuple(sorted({len(k) for k in STEMS.keys()}, reverse=True))
 
+_STEMS_REGEX = None
+
 def _nadji_korijen(tekst_low):
-    n = len(tekst_low)
-    for d in STEM_DUZINE:
-        if d > n:
-            continue
-        for i in range(n - d + 1):
-            sub = tekst_low[i:i + d]
-            if sub in STEMS:
-                return sub, i
+    global _STEMS_REGEX
+    if _STEMS_REGEX is None:
+        _STEMS_REGEX = re.compile(
+            '|'.join(re.escape(k) for k in sorted(STEMS.keys(), key=len, reverse=True))
+        )
+    m = _STEMS_REGEX.search(tekst_low)
+    if m:
+        return m.group(0), m.start()
     return None, -1
+
 
 
 
@@ -874,10 +871,11 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             rezultat.append(RIJEC_KES[dio])
             continue
         if not _ima_e(dio):
-            r_temp = (cirilica_u_latinicu(dio) if _ima_cir(dio) else dio).lower()
-            if r_temp not in RIJECI_BEZ_E and not r_temp.startswith('sutra'):
+            r_low_raw = dio.lower()
+            if r_low_raw not in ('nisu', 'нису') and not r_low_raw.startswith(('sutra', 'сутра')):
                 rezultat.append(dio)
                 continue
+
 
         je_cirilica = _ima_cir(dio)
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
