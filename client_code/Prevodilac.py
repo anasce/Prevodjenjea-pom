@@ -172,7 +172,8 @@ STEMS = {
     'celok': 'celok', 'cenar': 'cenar', 'cenit': 'cijenit','cepka': 'cjepka',
     # 'cepan': 'cjepan', 'cepaj': 'cijepaj', 
     'cveta': 'cvijeta','dalek': 'dalek',
-    'decem': 'decem', 'delat': 'djelat', 'delim': 'dijelim',
+    'decem': 'decem', 'dečac': 'dječac','dečač': 'dječač',
+    'dečak': 'dječak','delat': 'djelat', 'delim': 'dijelim',
     'delov': 'djelov', 'deluj': 'djeluj', 'detet': 'djetet',
     'devet': 'devet', 'devoj': 'djevoj', 'dečač': 'dječač',
     'dodel': 'dodjel', 'donel': 'donijel', 'dones': 'dones','doter': 'dotjer',
@@ -258,7 +259,7 @@ STEMS = {
     'ceni': 'cijeni','cent': 'cent', 'cenu': 'cijenu',
     'cepa': 'cijepa', 'crev': 'crijev',  'deci': 'deci',
     'deco': 'djeco', 'deli': 'dijeli', 'dele': 'dijele',
-    'deča': 'dječa', 'deči': 'dječi','dečj': 'dječij',
+     'deči': 'dječi','dečj': 'dječij',
     'deob': 'diob', 'done': 'donije',
     'dozv': 'dozv','dren': 'drijen', 'dvem': 'dvjem', 'gnev': 'gnjev',
     'greh': 'grijeh', 'hleb': 'hljeb', 'htel': 'htjel',
@@ -322,8 +323,8 @@ STEM_FRAZE = {
 NE_IJEKAVIZIRAJ_FRAZE = [
     r'crven[a-zčćžšđ]*\s+zvezd[a-zčćžšđ]*',
     r'црвен[а-яђјљњћџ]*\s+звезд[а-яђјљњћџ]*',
-    r'dečan[a-zčćžšđ]*\s+ulic[a-zčćžšđ]*',
-    r'дечан[а-яђјљњћџ]*\s+улиц[а-яђјљњћџ]*'
+    # r'dečan[a-zčćžšđ]*\s+ulic[a-zčćžšđ]*',
+    # r'дечан[а-яђјљњћџ]*\s+улиц[а-яђјљњћџ]*'
 ]
 
 
