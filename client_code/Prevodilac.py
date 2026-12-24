@@ -10,7 +10,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeee',
+EXACT = {'anae': 'anaeeee',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -995,8 +995,9 @@ def prevedi_cijeli_tekst(tekst):
         if (t3 - t1) > 0.5:
             print("Spor pasus -> Zastita:", round(t2 - t1, 2), "Prevod:", round(t3 - t2, 2))
 
-    print("UKUPNO:", round(time.time() - t0, 2))
-    return "".join(rezultat)
+    mjerenje = f"[Split: {t_split:.2f}s | Zastita: {t_zastita:.2f}s | Prevod: {t_prevod:.2f}s | UKUPNO: {time.time() - t0:.2f}s]\n\n"
+    return mjerenje + "".join(rezultat)
+
 
 if IMA_OS:
     def a_datoteku(ulaz, izlaz):
