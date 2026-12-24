@@ -58,7 +58,7 @@ class Form1(Form1Template):
 
   def otvori_buymeacoffee(self, **event_args):
     import anvil.js
-    anvil.js.window.open("https://www.patreon.com/c/E2IPREVODILAC/shop", "_blank")
+    anvil.js.window.open("https://patreon.com", "_blank")
 
   def azuriraj_brojac(self, tekst):
     br_karaktera = len(tekst)
@@ -78,9 +78,9 @@ class Form1(Form1Template):
     self.text_area_2.text = ""
     self.azuriraj_brojac("")
 
-  @handle("text_area_1", "change")
-  def text_area_1_change(self, **event_args):
-    self.azuriraj_brojac(self.text_area_1.text or "")
+  @handle("text_area_2", "change")
+  def text_area_2_change(self, **event_args):
+    self.azuriraj_brojac(self.text_area_2.text or "")
 
   @handle("button_1", "click")
   def button_1_click(self, **event_args):
