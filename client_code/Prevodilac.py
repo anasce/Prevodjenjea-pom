@@ -759,12 +759,20 @@ def _rijesi_kontekstnu_rijec(rijec_lat, r_low, tokeni, indeks, formatiraj):
     return formatiraj(rijec_lat, baza.get(r_low, r_low))
 
 
+# Umjesto STEMS_REGEX koristimo čistu listu sortiranu po dužini:
+#STEMS_SORTED = sorted(STEMS.keys(), key=len, reverse=True)
+
+def _nadji_korijen(tekst_low):
+    for k in STEMS_SORTED:
+        idx = tekst_low.find(k)
+        if idx != -1:
+            return k, idx
+    return None, -1
+
 def _zamijeni_eo_zavrsetak(rijec_lat, formatiraj):
     osnova = rijec_lat[:-2]
-    match_osnova = STEMS_REGEX.search(osnova.lower())
-    if match_osnova:
-        korijen = match_osnova.group(1)
-        idx = match_osnova.start()
+    korijen, idx = _nadji_korijen(osnova.lower())
+    if korijen is not None:
         osnova = (
             osnova[:idx]
             + formatiraj(osnova[idx:idx + len(korijen)], STEMS[korijen])
@@ -772,14 +780,11 @@ def _zamijeni_eo_zavrsetak(rijec_lat, formatiraj):
         )
     return osnova + formatiraj(rijec_lat[-2:], "io")
 
-
 def _zamijeni_po_korijenu(rijec_lat, r_low, formatiraj):
-    match_korijen = STEMS_REGEX.search(r_low)
-    if not match_korijen:
+    korijen, idx = _nadji_korijen(r_low)
+    if korijen is None:
         return rijec_lat
 
-    korijen = match_korijen.group(1)
-    idx = match_korijen.start()
     prefiks = rijec_lat[:idx]
     sufiks = rijec_lat[idx + len(korijen):]
     zamjena = STEMS[korijen]
@@ -790,6 +795,7 @@ def _zamijeni_po_korijenu(rijec_lat, r_low, formatiraj):
         return prefiks + formatiraj(rijec_lat[idx:idx + len(korijen)], baza) + sufiks
 
     return prefiks + formatiraj(rijec_lat[idx:idx + len(korijen)], zamjena) + sufiks
+
 
 
 def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_exact_i_stems):
@@ -830,10 +836,13 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             rezultat.append(RIJEC_KES[dio])
             continue
         if not _ima_e(dio):
-             r_temp = (cirilica_u_latinicu(dio) if _ima_cir(dio) else dio).lower()
-             if not any(k in r_temp for k in KORIJENI_BEZ_E):
-                  rezultat.append(dio)
-                  continue
+            r_temp = (cirilica_u_latinicu(dio) if _ima_cir(dio) else dio).lower()
+            if not any(k in r_temp for k in KORIJENI_BEZ_E):
+                if not je_all_caps and len(RIJEC_KES) < MAX_KES_VELICINA:
+                    RIJEC_KES[dio] = dio
+                rezultat.append(dio)
+                continue
+
 
 
         je_cirilica = _ima_cir(dio)
