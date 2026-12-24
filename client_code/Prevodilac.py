@@ -545,7 +545,7 @@ CIR_U_LAT_MAPA = {
     'Ћ': 'Ć', 'ћ': 'ć', 'У': 'U', 'у': 'u', 'Ф': 'F', 'ф': 'f', 'Х': 'H', 'х': 'h',
     'Ц': 'C', 'ц': 'c', 'Ч': 'Č', 'ч': 'č', 'Ш': 'Š', 'ш': 'š', 'С́': 'Ś', 'с́': 'ś'
 }
-CIR_U_LAT_REGEX = re.compile('|'.join(re.escape(k) for k in CIR_U_LAT_MAPA))
+CIR_U_LAT_REGEX = None
 
 LAT_U_CIR_MAPA = {
     'lj': 'љ', 'nj': 'њ', 'dž': 'џ', 'Lj': 'Љ', 'Nj': 'Њ', 'Dž': 'Џ', 'LJ': 'Љ', 'NJ': 'Њ', 'DŽ': 'Џ',
@@ -556,7 +556,7 @@ LAT_U_CIR_MAPA = {
     'Ć': 'Ћ', 'ć': 'ћ', 'U': 'У', 'u': 'у', 'F': 'Ф', 'f': 'ф', 'H': 'Х', 'h': 'х', 'C': 'Ц', 'c': 'ц',
     'Č': 'Ч', 'č': 'ч', 'Š': 'Ш', 'š': 'ш', 'Ś': 'С́', 'ś': 'с́'
 }
-LAT_U_CIR_REGEX = re.compile('|'.join(re.escape(k) for k in LAT_U_CIR_MAPA))
+LAT_U_CIR_REGEX = None
 
 CIR_DETEKCIJA = re.compile(r'[Ѐ-ӿ]')
 
@@ -571,11 +571,7 @@ def _ima_cir(s):
             return True
     return False
 
-def _ima_dz(s):
-    for c in s:
-        if c in DZ_SET:
-            return True
-    return False
+
 
 def _ima_e(s):
     for c in s:
@@ -586,9 +582,15 @@ def _ima_e(s):
 
 
 def cirilica_u_latinicu(tekst):
+    global CIR_U_LAT_REGEX
+    if CIR_U_LAT_REGEX is None:
+        CIR_U_LAT_REGEX = re.compile('|'.join(re.escape(k) for k in CIR_U_LAT_MAPA))
     return CIR_U_LAT_REGEX.sub(lambda m: CIR_U_LAT_MAPA[m.group(0)], tekst)
 
 def latinica_u_cirilicu(tekst):
+    global LAT_U_CIR_REGEX
+    if LAT_U_CIR_REGEX is None:
+        LAT_U_CIR_REGEX = re.compile('|'.join(re.escape(k) for k in LAT_U_CIR_MAPA))
     return LAT_U_CIR_REGEX.sub(lambda m: LAT_U_CIR_MAPA[m.group(0)], tekst)
 
 
@@ -603,8 +605,7 @@ BRZI_KONTEKST = {
 }
 
 
-STEMS_SORTED = sorted(STEMS.keys(), key=len, reverse=True)
-STEMS_REGEX = re.compile('(' + '|'.join(re.escape(k) for k in STEMS_SORTED) + ')')
+
 RIJECI_REGEX = re.compile(r'([a-zA-ZčćžšđČĆŽŠĐŚśЀ-ӿ]+)')
 WORD_ONLY_REGEX = re.compile(r'^[a-zA-ZčćžšđČĆŽŠĐŚś]+$')
 
@@ -625,13 +626,24 @@ IMENA_IZUZECI_REGEX = re.compile(
 
 DOZVOLJENI_VELIKO_REGEX = re.compile(r'^(?:nemci|nemcima|nemaca|belil|verova)')
 
-PREKOMPAJLOVANE_FRAZE = []
-for fraza, zamjena in sorted(STEM_FRAZE.items(), key=lambda x: len(x[0]), reverse=True):
-    regex_djelovi = ["(" + re.escape(d) + ")" for d in fraza.split()]
-    slova_pat = r"([a-zA-ZčćžšđČĆŽŠĐЀ-ӿ]*)"
-    spojnica = f"{slova_pat}\\s+"
-    pattern_str = r"\b" + spojnica.join(regex_djelovi) + slova_pat + r"\b"
-    PREKOMPAJLOVANE_FRAZE.append((re.compile(pattern_str, re.IGNORECASE), fraza.split(), zamjena.split()))
+STEMS_SORTED = sorted(STEMS.keys(), key=len, reverse=True)
+# STEMS_REGEX je obrisan!
+
+PREKOMPAJLOVANE_FRAZE = None
+
+def _get_prekompajlovane_fraze():
+    global PREKOMPAJLOVANE_FRAZE
+    if PREKOMPAJLOVANE_FRAZE is None:
+        lista = []
+        slova_pat = r"([a-zA-ZčćžšđČĆŽŠĐЀ-ӿ]*)"
+        spojnica = slova_pat + r"\s+"
+        for fraza, zamjena in sorted(STEM_FRAZE.items(), key=lambda x: len(x[0]), reverse=True):
+            regex_djelovi = ["(" + re.escape(d) + ")" for d in fraza.split()]
+            pattern_str = r"\b" + spojnica.join(regex_djelovi) + slova_pat + r"\b"
+            lista.append((re.compile(pattern_str, re.IGNORECASE), fraza.split(), zamjena.split()))
+        PREKOMPAJLOVANE_FRAZE = lista
+    return PREKOMPAJLOVANE_FRAZE
+
 
 
 # --- KEŠ MEMORIJA ZA BEZKONTEKSTNE RIJEČI ---
@@ -676,7 +688,7 @@ def _zamijeni_frazu_match(match, ekavski_words, ijekavski_words):
     
     novi_djelovi = []
     w_brojac = 0
-    for tok in re.split(r'([a-zA-ZčćžšđČĆŽŠĐŚś]+)', izv):
+    for tok in RIJECI_REGEX.split(izv):
         if WORD_ONLY_REGEX.match(tok) and w_brojac < len(ekavski_words):
             ek_cisto = ekavski_words[w_brojac]
             nastavak = tok[len(ek_cisto):] if len(tok) >= len(ek_cisto) else ""
@@ -690,6 +702,7 @@ def _zamijeni_frazu_match(match, ekavski_words, ijekavski_words):
         return latinica_u_cirilicu(lat_zam)
     return lat_zam
 
+
 GRANICNICI_KONTEKSTA = {'.', ';', '!', '?', '\n'}
 
 
@@ -698,12 +711,13 @@ def _primijeni_fraze(tekst):
     if not any(ok in t_low for ok in FRAZE_OKIDACI):
         return tekst
     trenutna = tekst
-    for pattern, ek_words, ij_words in PREKOMPAJLOVANE_FRAZE:
+    for pattern, ek_words, ij_words in _get_prekompajlovane_fraze():
         trenutna = pattern.sub(
             lambda m, ew=ek_words, iw=ij_words: _zamijeni_frazu_match(m, ew, iw),
             trenutna
         )
     return trenutna
+
 
 
 
