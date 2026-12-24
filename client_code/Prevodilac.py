@@ -10,7 +10,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeeeeee',
+EXACT = {'anae': 'anaeee',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -964,9 +964,13 @@ _FRAZE_OKIDACI_ZASTITA = ('crven',  'црвен')
 _TOKEN_VRATI_REGEX = re.compile(r'zzztoken(\d+)zzz')
 
 def _zastiti_fraze(tekst):
+    global ZASTICENE_FRAZE_REGEX
     t_low = tekst.lower()
     if not any(ok in t_low for ok in _FRAZE_OKIDACI_ZASTITA):
         return tekst, None
+
+    if ZASTICENE_FRAZE_REGEX is None:
+        ZASTICENE_FRAZE_REGEX = re.compile('|'.join(NE_IJEKAVIZIRAJ_FRAZE))
 
     zasticeno = []
 
@@ -977,6 +981,7 @@ def _zastiti_fraze(tekst):
 
     tekst = ZASTICENE_FRAZE_REGEX.sub(sacuvaj, tekst)
     return tekst, zasticeno
+
 
 
 def _vrati_zasticeno(tekst, zasticeno):
@@ -1016,7 +1021,7 @@ def prevedi_cijeli_tekst(tekst):
 
         rezultat.append(_vrati_zasticeno(preveden, zasticeno))
 
-        mjerenje = f"[Fraze: {T_FRAZE:.2f}s | SplitR: {T_SPLIT_RIJECI:.2f}s | Petlja: {T_PETLJA:.2f}s | UKUPNO: {time.time() - t0:.2f}s]\n\n"
+    mjerenje = f"[Fraze: {T_FRAZE:.2f}s | SplitR: {T_SPLIT_RIJECI:.2f}s | Petlja: {T_PETLJA:.2f}s | UKUPNO: {time.time() - t0:.2f}s]\n\n"
 
     return mjerenje + "".join(rezultat)
 
