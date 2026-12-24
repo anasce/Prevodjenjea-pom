@@ -10,7 +10,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {
+EXACT = {'anae': 'anaeeee',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -926,7 +926,7 @@ def _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
         return True
     return False
 
-_FRAZE_OKIDACI_ZASTITA = ('crven', 'dečan', 'црвен', 'дечан')
+_FRAZE_OKIDACI_ZASTITA = ('crven',  'црвен')
 _TOKEN_VRATI_REGEX = re.compile(r'zzztoken(\d+)zzz')
 
 def _zastiti_fraze(tekst):
@@ -991,12 +991,3 @@ if IMA_OS:
     if __name__ == "__main__":
         if len(sys.argv) == 3:
             a_datoteku(sys.argv[1], sys.argv[2])
-def probudi_server():
-    # Ova funkcija namjerno ne radi ništa.
-    # Samim tim što je klijent pozove, Anvil mora da podigne Python i učita cijeli ovaj modul u memoriju.
-    pass
- 
-def ijekavizuj_tekst(ulazni_tekst):
-    try: return zamijeni_rijeci(ulazni_tekst) if ulazni_tekst else ""
-    except Exception as e: print(f"Greška: {e}"); return ulazni_tekst
-
