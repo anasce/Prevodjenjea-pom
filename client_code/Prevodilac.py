@@ -10,7 +10,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaee',
+EXACT = {'anae': 'anaeeeee',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -842,13 +842,25 @@ def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_e
 
 RIJECI_BEZ_E = frozenset({'nisu', 'sutra'})
 
+T_FRAZE = 0.0
+T_SPLIT_RIJECI = 0.0
+T_PETLJA = 0.0
+
 def zamijeni_rijeci(tekst, poznata_imena=None):
+    global T_FRAZE, T_SPLIT_RIJECI, T_PETLJA
     if not tekst:
         return tekst
 
     je_all_caps = poznata_imena is not None
-    tokeni = RIJECI_REGEX.split(_primijeni_fraze(tekst))
-    
+
+    t0 = time.time()
+    tekst_fraze = _primijeni_fraze(tekst)
+    t1 = time.time()
+    tokeni = RIJECI_REGEX.split(tekst_fraze)
+    t2 = time.time()
+
+    T_FRAZE += t1 - t0
+    T_SPLIT_RIJECI += t2 - t1
 
     rezultat = []
 
@@ -900,7 +912,9 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
 
         rezultat.append(izlaz)
 
+    T_PETLJA += time.time() - t2
     return "".join(rezultat)
+
 # --- OBRADA TEKSTA PISANOG VELIKIM SLOVIMA (NASLOVI I ALL CAPS PASUSI) ---
 
 PREZIMENA_SUFIKSI_REGEX = re.compile(
@@ -1004,7 +1018,8 @@ def prevedi_cijeli_tekst(tekst):
 
         rezultat.append(_vrati_zasticeno(preveden, zasticeno))
 
-    mjerenje = f"[Split: {t_split:.2f}s | Zastita: {t_zastita:.2f}s | Prevod: {t_prevod:.2f}s | UKUPNO: {time.time() - t0:.2f}s]\n\n"
+        mjerenje = f"[Fraze: {T_FRAZE:.2f}s | SplitR: {T_SPLIT_RIJECI:.2f}s | Petlja: {T_PETLJA:.2f}s | UKUPNO: {time.time() - t0:.2f}s]\n\n"
+
     return mjerenje + "".join(rezultat)
 
 
