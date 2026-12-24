@@ -10,7 +10,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeeee',
+EXACT = {'anae': 'anaee',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -777,15 +777,21 @@ def _rijesi_kontekstnu_rijec(rijec_lat, r_low, tokeni, indeks, formatiraj):
     return formatiraj(rijec_lat, baza.get(r_low, r_low))
 
 
-STEMS_REGEX = re.compile(
-    '|'.join(re.escape(k) for k in sorted(STEMS.keys(), key=len, reverse=True))
-)
+
+
+STEM_DUZINE = tuple(sorted({len(k) for k in STEMS.keys()}, reverse=True))
 
 def _nadji_korijen(tekst_low):
-    m = STEMS_REGEX.search(tekst_low)
-    if m:
-        return m.group(0), m.start()
+    n = len(tekst_low)
+    for d in STEM_DUZINE:
+        if d > n:
+            continue
+        for i in range(n - d + 1):
+            sub = tekst_low[i:i + d]
+            if sub in STEMS:
+                return sub, i
     return None, -1
+
 
 
 def _zamijeni_eo_zavrsetak(rijec_lat, formatiraj):
