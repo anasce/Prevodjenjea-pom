@@ -10,7 +10,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeee',
+EXACT = {'anae': 'anaeeeeeee',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -323,11 +323,12 @@ STEM_FRAZE = {
 SLOVA_LAT_CIR = r'a-zA-ZčćžšđČĆŽŠĐŚśа-яА-ЯђјљњћџЂЈЉЊЋЏ'
 
 NE_IJEKAVIZIRAJ_FRAZE = [
-    r'[Cc][Rr][Vv][Ee][Nn][' + SLOVA_LAT_CIR + r']*\s+[Zz][Vv][Ee][Zz][Dd][' + SLOVA_LAT_CIR + r']*',
-    r'[Цц][Рр][Вв][Ее][Нн][' + SLOVA_LAT_CIR + r']*\s+[Зз][Вв][Ее][Зз][Дд][' + SLOVA_LAT_CIR + r']*',
+    r'crven\w*\s+zvezd\w*',
+    r'црвен\w*\s+звезд\w*',
 ]
 
 ZASTICENE_FRAZE_REGEX = None
+
 
 
 KONTEKST_MAPE = [
@@ -893,8 +894,11 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
                 rijec_lat, r_low, tokeni, i
             )
             if preskoci:
+                if not je_dvosmisleno_ime and len(RIJEC_KES) < MAX_KES_VELICINA:
+                    RIJEC_KES[dio] = dio
                 rezultat.append(dio)
                 continue
+
 
         tekst_ijekavski, je_kontekstna = _prevedi_lat_rijec(
             rijec_lat, r_low, tokeni, i, je_all_caps, preskoci_exact_i_stems
@@ -961,7 +965,7 @@ def _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
     return False
 
 _FRAZE_OKIDACI_ZASTITA = ('crven',  'црвен')
-_TOKEN_VRATI_REGEX = re.compile(r'zzztoken(\d+)zzz')
+_TOKEN_VRATI_REGEX = re.compile(r'zzztopreskoci, je_dvosmisleno_imeken(\d+)zzz')
 
 def _zastiti_fraze(tekst):
     global ZASTICENE_FRAZE_REGEX
@@ -970,7 +974,7 @@ def _zastiti_fraze(tekst):
         return tekst, None
 
     if ZASTICENE_FRAZE_REGEX is None:
-        ZASTICENE_FRAZE_REGEX = re.compile('|'.join(NE_IJEKAVIZIRAJ_FRAZE))
+        ZASTICENE_FRAZE_REGEX = re.compile('|'.join(NE_IJEKAVIZIRAJ_FRAZE), re.IGNORECASE)
 
     zasticeno = []
 
