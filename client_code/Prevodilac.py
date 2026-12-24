@@ -991,3 +991,11 @@ if IMA_OS:
     if __name__ == "__main__":
         if len(sys.argv) == 3:
             a_datoteku(sys.argv[1], sys.argv[2])
+def probudi_server():
+    # Ova funkcija namjerno ne radi ništa.
+    # Samim tim što je klijent pozove, Anvil mora da podigne Python i učita cijeli ovaj modul u memoriju.
+    pass
+ 
+def ijekavizuj_tekst(ulazni_tekst):
+    try: return zamijeni_rijeci(ulazni_tekst) if ulazni_tekst else ""
+    except Exception as e: print(f"Greška: {e}"); return ulazni_tekst            
