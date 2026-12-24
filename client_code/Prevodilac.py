@@ -972,7 +972,10 @@ def prevedi_cijeli_tekst(tekst):
         return tekst
     t0 = time.time()
     pasusi = re.split(r'(\n+)', tekst)
-    print("1. Split:", round(time.time() - t0, 2))
+    t_split = time.time() - t0
+    t_zastita = 0.0
+    t_prevod = 0.0
+    poznata_imena = None
     rezultat = []
 
     for p in pasusi:
@@ -980,20 +983,20 @@ def prevedi_cijeli_tekst(tekst):
             rezultat.append(p)
             continue
 
-        t1 = time.time()
+        ta = time.time()
         p_zasticen, zasticeno = _zastiti_fraze(p)
-        t2 = time.time()
+        t_zastita += time.time() - ta
 
+        tb = time.time()
         if _je_all_caps_blok(p_zasticen):
-            imena = _prikupi_poznata_imena_iz_teksta(p_zasticen)
-            preveden = zamijeni_rijeci(p_zasticen, poznata_imena=imena)
+            if poznata_imena is None:
+                poznata_imena = _izvuci_imena_i_prezimena(pasusi)
+            preveden = zamijeni_rijeci(p_zasticen, poznata_imena=poznata_imena)
         else:
             preveden = zamijeni_rijeci(p_zasticen)
-        t3 = time.time()
+        t_prevod += time.time() - tb
 
         rezultat.append(_vrati_zasticeno(preveden, zasticeno))
-        if (t3 - t1) > 0.5:
-            print("Spor pasus -> Zastita:", round(t2 - t1, 2), "Prevod:", round(t3 - t2, 2))
 
     mjerenje = f"[Split: {t_split:.2f}s | Zastita: {t_zastita:.2f}s | Prevod: {t_prevod:.2f}s | UKUPNO: {time.time() - t0:.2f}s]\n\n"
     return mjerenje + "".join(rezultat)
