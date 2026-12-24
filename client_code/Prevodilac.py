@@ -841,7 +841,9 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         return tekst
 
     je_all_caps = poznata_imena is not None
-    tokeni = RIJECI_REGEX.split(_primijeni_fraze(tekst))
+    #tokeni = RIJECI_REGEX.split(_primijeni_fraze(tekst))
+    tokeni = RIJECI_REGEX.split(tekst)
+
     rezultat = []
 
     for i, dio in enumerate(tokeni):
