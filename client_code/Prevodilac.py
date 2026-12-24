@@ -10,7 +10,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeeeeeee',
+EXACT = {'anae': 'anaeeeeeeeb',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -936,21 +936,26 @@ def _je_all_caps_blok(blok):
     return bool(cisto) and any(c.isalpha() for c in cisto) and cisto.isupper()
 
 def _izvuci_imena_i_prezimena(pasusi):
-    """Iz običnih pasusa izvlači vlastita imena i prezimena pisana velikim početnim slovom."""
+    """Iz prvih 50 običnih pasusa izvlači vlastita imena i prezimena pisana velikim početnim slovom."""
     pronadjena = set()
+    pregledano = 0
     for p in pasusi:
         if _je_all_caps_blok(p):
             continue
+        pregledano += 1
+        if pregledano > 50:
+            break
         tokeni = RIJECI_REGEX.split(p)
         for i, dio in enumerate(tokeni):
             if i % 2 == 1 and dio:
-                rijec_lat = cirilica_u_latinicu(dio) if CIR_DETEKCIJA.search(dio) else dio
+                rijec_lat = cirilica_u_latinicu(dio) if _ima_cir(dio) else dio
                 if rijec_lat[0].isupper() and not rijec_lat.isupper():
                     if not _je_pocetak_recenice(tokeni, i):
                         r_low = rijec_lat.lower()
                         if not DOZVOLJENI_VELIKO_REGEX.match(r_low):
                             pronadjena.add(r_low)
     return pronadjena
+
 
 def _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
     """Odlučuje da li je riječ u ALL CAPS tekstu vlastito ime ili prezime."""
@@ -965,7 +970,8 @@ def _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
     return False
 
 _FRAZE_OKIDACI_ZASTITA = ('crven',  'црвен')
-_TOKEN_VRATI_REGEX = re.compile(r'zzztopreskoci, je_dvosmisleno_imeken(\d+)zzz')
+_TOKEN_VRATI_REGEX = re.compile(r'zzztoken(\d+)zzz')
+
 
 def _zastiti_fraze(tekst):
     global ZASTICENE_FRAZE_REGEX
