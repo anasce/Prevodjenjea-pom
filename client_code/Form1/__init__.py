@@ -4,7 +4,6 @@ from anvil import *
 import anvil.server
 from .. import Prevodilac
 
-
 class Form1(Form1Template):
   def __init__(self, **properties):
     super().__init__(**properties)
@@ -30,10 +29,18 @@ class Form1(Form1Template):
     )
     self.clear_btn.set_event_handler("click", self.obrisi_tekst)
 
-    self.brojac_label = Label(text="0 karaktera | 0 riječi", foreground="#666666")
+    self.broji_btn = Button(
+      text="Izbroj",
+      icon="fa:calculator",
+      tooltip="Izbroj karaktere, slova i riječi"
+    )
+    self.broji_btn.set_event_handler("click", self.izbroj_na_klik)
+
+    self.brojac_label = Label(text="0 karaktera | 0 slova | 0 riječi", foreground="#666666")
 
     self.akcije_panel.add_component(self.copy_btn)
     self.akcije_panel.add_component(self.clear_btn)
+    self.akcije_panel.add_component(self.broji_btn)
     self.akcije_panel.add_component(self.brojac_label)
     self.column_panel_1.add_component(self.akcije_panel)
 
@@ -62,8 +69,12 @@ class Form1(Form1Template):
 
   def azuriraj_brojac(self, tekst):
     br_karaktera = len(tekst)
+    br_slova = sum(1 for c in tekst if c.isalpha())
     br_rijeci = len(tekst.split()) if tekst.strip() else 0
-    self.brojac_label.text = f"{br_karaktera} karaktera | {br_rijeci} riječi"
+    self.brojac_label.text = f"{br_karaktera} karaktera | {br_slova} slova | {br_rijeci} riječi"
+
+  def izbroj_na_klik(self, **event_args):
+    self.azuriraj_brojac(self.text_area_2.text or "")
 
   def kopiraj_tekst(self, **event_args):
     tekst = self.text_area_2.text or ""
@@ -78,10 +89,6 @@ class Form1(Form1Template):
     self.text_area_2.text = ""
     self.azuriraj_brojac("")
 
-  @handle("text_area_2", "change")
-  def text_area_2_change(self, **event_args):
-    self.azuriraj_brojac(self.text_area_2.text or "")
-
   @handle("button_1", "click")
   def button_1_click(self, **event_args):
     if not self.text_area_1.text.strip():
@@ -90,9 +97,7 @@ class Form1(Form1Template):
     self.button_1.enabled = False
     result = Prevodilac.ijekavizuj_tekst(self.text_area_1.text)
     self.text_area_2.text = result
-    self.azuriraj_brojac(result)
     self.button_1.enabled = True
-
 
 import anvil.js
 
