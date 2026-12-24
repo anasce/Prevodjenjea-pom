@@ -23,7 +23,7 @@ EXACT = {
     'drugde': 'drugdje', 'grešan': 'griješan', 'gdegod': 'gdjegod',
     'najpre': 'najprije', 'napred': 'naprijed', 'nemima': 'nijemima',
     'oduvek': 'oduvijek', 'peskom': 'pijeskom', 'odseći': 'odsjeći',
-    'peškir': 'peškir', 'poseći': 'posjeći', 'prosek': 'prosijek',
+    'peškir': 'peškir', 'poseći': 'posjeći','preveo': 'preveo', 'prosek': 'prosijek',
     'rečima': 'riječima', 'rekama': 'rijekama', 'senkom': 'sjenkom',
     'smešan': 'smiješan', 'sredom': 'srijedom', 'srećan': 'srećan',
     'svećom': 'svijećom', 'trezan': 'trijezan', 'utešan': 'utješan',
@@ -36,7 +36,7 @@ EXACT = {
     'nigde': 'nigdje', 'odeća': 'odjeća', 'odeći': 'odjeći',
     'odeću': 'odjeću', 'otpre': 'otprije', 'pesak': 'pijesak',
     'peska': 'pijeska', 'pesku': 'pijesku', 'pevac': 'kokot',
-    'petao': 'pijetao','počeo': 'počeo',
+    'petao': 'pijetao','počeo': 'počeo','redak': 'rijedak',
     'rekao': 'rekao', 'rekla': 'rekla', 'rekom': 'rijekom',
     'razne': 'razne', 'rečju': 'riječju', 'senka': 'sjenka',
     'senke': 'sjenke', 'senci': 'sjenci', 'senku': 'sjenku',
@@ -79,14 +79,15 @@ STEMS = {
     'drugostepen': 'drugostepen', 'međuzvezdan': 'međuzvjezdan', 'predstavnik': 'predstavnik',
     'nepogrešiv': 'nepogrešiv', 'nepoverenj': 'nepovjerenj', 'obaveštenj': 'obavještenj',
     'pretpostav': 'pretpostav', 'najzahtev': 'najzahtjev', 'podrazume': 'podrazumije',
-    'pravoverc': 'pravovjern', 'presecanj': 'presijecanj', 'razrešenj': 'razrješenj',
+    'pravoverc': 'pravovjern', 'presecanj': 'presijecanj','pripovedk': 'pripovjedk', 'razrešenj': 'razrješenj',
     'snabdeven': 'snabdjeven', 'sprečavanj': 'sprječavanj', 'unapređenj': 'unaprjeđenj',
     'dodeljen': 'dodijeljen', 'doprinos': 'doprinos', 'dragocen': 'dragocjen',
      'opredeli': 'opredijeli', 'opredelj': 'opredjelj',
     'petomese': 'petomjese', 'pomeranj': 'pomjeranj', 'ponedelj': 'ponedjelj',
     'potkolen': 'potkoljen', 'potpreds': 'potpredsj', 'poverenj': 'povjerenj',
     'predvide': 'predvidje', 'pregreja': 'pregrija', 'preteran': 'pretjeran',
-    'pretrpel': 'pretrpjel', 'primenju': 'primjenju', 'privredn': 'privredn',
+    'pretrpel': 'pretrpjel', 'primenju': 'primjenju','pripoved': 'pripovijed', 
+    'pripovet': 'pripovjet','privredn': 'privredn',
     'prosveti': 'prosvjeti', 'ravnomer': 'ravnomjer','razmenit': 'razmijenit', 'sporazum': 'sporazum',
     'svestran': 'svestran', 'verovatn': 'vjerovatn', 'zahtevat': 'zahtijevat',
     'zakasnel': 'zakašnjel', 'zasenjen': 'zasjenjen', 'zastarel': 'zastarjel',
@@ -99,7 +100,9 @@ STEMS = {
     'nasledn': 'nasljedn', 'neizmer': 'neizmjer', 'neizbež': 'neizbjež',
     'neverov': 'nevjerov', 'obavest': 'obavijest', 'obavešt': 'obavješt',
     'obezbed': 'obezbijed', 'obezbeđ': 'obezbjeđ', 'ocenjen': 'ocijenjen',
-    'ocenjiv': 'ocjenjiv', 'odeljak': 'odjeljak', 'osvedoč': 'osvjedoč',
+    'ocenjiv': 'ocjenjiv', 'odeljak': 'odjeljak','oslepel': 'oslijepil',
+    'oslepet': 'oslijepjet','ostaret': 'ostarjet',
+    'ostarat': 'ostarit','ostaret': 'ostarit', 'osvedoč': 'osvjedoč',
     'osvetli': 'osvijetli', 'osvetlj': 'osvjetlj', 'penelop': 'penelop',
     'podsmeh': 'podsmjeh', 'pogreši': 'pogriješi', 'pogrešk': 'pogrešk',
     'poletet': 'poletjet', 'pomešan': 'pomiješan','poprek': 'poprijek', 'poverlj': 'povjerlj',
@@ -110,16 +113,17 @@ STEMS = {
     'procena': 'procjena', 'procenj': 'procjenj', 'procenu': 'procjenu',
     'promeni': 'promijeni', 'prosvet': 'prosvjet', 'punolet': 'punoljet',
     'rascepi': 'rascijepi', 'rasejan': 'rasijan', 'razbole': 'razbolje',
-    'razmenj': 'razmjenj', 'smešten': 'smješten', 'snabdev': 'snabdijev',
+    'razmenj': 'razmjenj', 'sedelac': 'sjedelac','smešten': 'smješten', 'snabdev': 'snabdijev',
     'telefon': 'telefon', 'tromese': 'tromjese', 'umetnik': 'umjetnik',
     'ubeđenj': 'ubjeđenj',
-    'verenik': 'vjerenik', 'vrednov': 'vrednov', 'zamenic': 'zamjenic',
+    'verenik': 'vjerenik', 'vrednov': 'vrednov','zanemet': 'zanijemjet',
+    'zanemel': 'zanijemjel','zamenic': 'zamjenic',
     'zamenik': 'zamjenik', 'zaplena': 'zapljena', 'zaplene': 'zapljene',
     'zapleni': 'zaplijeni', 'zaplenu': 'zapljenu','zvezdan': 'zvjezdan', 'belešk': 'bilješk',
-    'bekstv': 'bjekstv', 'bezbed': 'bezbjed', 'cepnut': 'cjepnut',
+    'bekstv': 'bjekstv', 'bezbed': 'bezbjed','bledet': 'blijedjet', 'cepnut': 'cjepnut',
     'dedukt': 'dedukt', 'delimi': 'djelimi', 'delima': 'djelima',
     'detalj': 'detalj', 'detinj': 'djetinj', 'dodeli': 'dodijeli',
-    'dodelj': 'dodjelj', 'dospel': 'dospjel', 'eksten': 'eksten',
+    'dodelj': 'dodjelj', 'dospel': 'dospjel','dospet': 'dospjet', 'eksten': 'eksten',
     'gnezdo': 'gnijezdo', 'grejat': 'grijat', 'izgore': 'izgorje','izelic' : 'iźelic',
     'izmena': 'izmjena', 'izvesn': 'izvjesn', 'kolevk': 'kolijevk',
     'lepljiv': 'ljepljiv', 'letarg': 'letarg', 'letimi': 'letimi',
@@ -128,24 +132,27 @@ STEMS = {
     'namenj': 'namijenj', 'namešt': 'namješt', 'nasled': 'naslijed','nasmej': 'nasmij',
     'navest': 'navest', 'navode': 'navode', 'nedelj': 'nedjelj','negova': 'njegova',
     'neizbe': 'neizbje', 'neretk': 'nerijetk', 'neuspe': 'neuspje',
-    'nevest': 'nevjest', 'odeven': 'odjeven','odmena': 'odmjena',
-    'odmene': 'odmijene','odmeni': 'odmijeni','odmenu': 'odmjenu', 'otpeva': 'otpjeva',
+    'nevest': 'nevjest','obelod': 'objelod', 'odeven': 'odjeven','odmena': 'odmjena',
+    'odmene': 'odmijene','odmeni': 'odmijeni','odmenu': 'odmjenu',
+    'oslepe': 'oslijepe','otpeva': 'otpjeva',
     'pesnik': 'pjesnik','plenid': 'pljenid', 'pesnič': 'pjesnič', 'pesnic': 'pjesnic',
-    'pešačk': 'pješačk', 'peščan': 'pješčan', 'pevanj': 'pjevanj',
+    'pešačk': 'pješačk', 'peščan': 'pješčan','peščar': 'pješčar', 'pevanj': 'pjevanj',
     'pismen': 'pismen', 'pobedi': 'pobijedi', 'pobegl': 'pobjegl',
     'podela': 'podjela', 'podelj': 'podijelj', 'podseć': 'podsjeć',
    'polude': 'poludje' ,'pomera': 'pomijera', 'porekl': 'porijekl', 'poretk': 'poretk',
     'posled': 'posljed', 'posred': 'posred', 'posvet': 'posvet',
      'povest': 'povijest', 'predse': 'predsje',
-    'predst': 'predst', 'preduz': 'preduz', 'prenes': 'prenes','prener': 'prener',
+    'predst': 'predst', 'preduz': 'preduz', 'prenes': 'prenes',
+    'prener': 'prener','prepev': 'prepjev','presej': 'presij',
     'presel': 'presel', 'prevar': 'prevar', 'preživ': 'preživj',
     'pridev': 'pridjev', 'primer': 'primjer', 'primet': 'primjet',
     'prispe': 'prispje', 'procen': 'procjen', 'promen': 'promjen',
      'prosle': 'proslije', 'proter': 'protjer',
     'prover': 'provjer', 'rascep': 'rascjep', 'razmer': 'razmjer',
     'razume': 'razumije', 'redosl': 'redoslj', 'reklam': 'reklam',
-    'rešenj': 'rješenj', 'revers': 'revers', 'saposl': 'zaposlj',
+    'rešenj': 'rješenj', 'revers': 'revers', 
     'savest': 'savjest', 'sečenj': 'sječenj', 'sedišt': 'sjedišt',
+    'sedeoc': 'sjedioc','sedelac': 'sjedilac',
     'semest': 'semest', 'smatra': 'smatra', 'smejat': 'smijat',
     'stepen': 'stepen', 'strelj': 'strijelj', 'svetlo': 'svjetlo',
     'svetsk': 'svjetsk', 'svećnj': 'svijećnj', 'svugde': 'svugdje',
@@ -156,7 +163,8 @@ STEMS = {
     'venčan': 'vjenčan', 'verand': 'verand','verbal': 'verbal', 'vernic': 'vjernic',
     'verova': 'vjerova', 'volont': 'volont', 'vremen': 'vremen',
     'zabele': 'zabilje', 'zameni': 'zamijeni', 'zamenj': 'zamjenj',
-    'zaplen': 'zaplijen', 'zapose': 'zaposje', 'zaposl': 'zapošlj','zaseok': 'zasiok',
+    'zaplen': 'zaplijen', 'zapose': 'zaposje', 'zaposl': 'zapošlj',
+    'zaseok': 'zasiok','zasnež': 'zasnjež',
     'železn': 'željezn', 'ameri': 'ameri', 'beleg': 'biljeg',
     'belež': 'biljež', 'belil': 'bjelil', 'belog': 'bjelog','belom': 'bijelom',
     'bolet': 'boljet', 'bolel': 'boljel', 'cedil': 'cjedil',
@@ -170,11 +178,11 @@ STEMS = {
     'dodel': 'dodjel', 'donel': 'donijel', 'dones': 'dones','doter': 'dotjer',
     'goret': 'gorjet', 'gorel': 'gorjel', 'greja': 'grija',
     'greši': 'griješi', 'grešn': 'griješn', 'hlepč': 'hljepč','izest' : 'iźest',
-    'inves': 'inves', 'isten': 'isten', 'izmer': 'izmjer',
+    'inves': 'inves', 'isten': 'isten', 'izmen': 'izmjen','izmer': 'izmjer',
     'izned': 'izned', 'iznet': 'iznijet', 'izves': 'izvjes',
     'izveš': 'izvješ', 'kamer': 'kamer', 'karak': 'karak',
     'kolen': 'koljen', 'kolev': 'kolijev', 'koren': 'korijen',
-    'kvenc': 'kvenc', 'lekar': 'ljekar', 'lekov': 'ljekov',
+    'kvenc': 'kvenc', 'lebde': 'lebdje','lekar': 'ljekar', 'lekov': 'ljekov',
     'lepil': 'ljepil','lepim': 'lijepim', 'lepit': 'lijepit',
     'lepog': 'lijepog', 'lepoj': 'ljepoj',
     'lepot': 'ljepot', 'lestv': 'ljestv', 'letak': 'letak',
@@ -183,10 +191,10 @@ STEMS = {
     'levic': 'ljevic', 'levič': 'ljevič', 'lečeć': 'liječeć',
     'liter': 'liter', 'menja': 'mijenja', 'meram': 'mjeram',
     'meril': 'mjeril', 'mesec': 'mjesec', 'meseč': 'mjeseč',
-    'mešav': 'mješav', 'mlečn': 'mlječn', 'model': 'model',
+    'mešav': 'mješav', 'milev': 'milev','mlečn': 'mlječn', 'model': 'model',
     'molek': 'molek', 'mrzet': 'mrzjet', 'mrzel': 'mrzjel',
     'namer': 'namjer', 'napad': 'napad', 'nared': 'nared',
-    'nasme': 'nasmije', 'nedel': 'nedjel', 'negde': 'negdje',
+    'nasme': 'nasmije','navej': 'navij', 'nedel': 'nedjel', 'negde': 'negdje',
     'nemac': 'njemac', 'nemač': 'njemač', 'nemoć': 'nemoć',
     'never': 'nevjer', 'numer': 'numer', 'obele': 'obilje',
     'obesh': 'obesh', 'obest': 'obijest', 'obeše': 'obješe',
@@ -194,7 +202,8 @@ STEMS = {
     'ocenj': 'ocjenj', 'odelj': 'odjelj', 'odnel': 'odnijel',
     'odnet': 'odnijet','odneć': 'odnijeć', 'odole': 'odolje',
     'odves': 'odves', 'opsed': 'opsjed',
-    'oseća': 'osjeća', 'osmeh': 'osmjeh', 'osvet': 'osvjet',
+    'oseća': 'osjeća', 'osmeh': 'osmjeh',
+    'osvet': 'osvjet','pesko': 'pjesko',
     'pesam': 'pjesam', 'pevuš': 'pjevuš', 'pevuc': 'pjevuc',
     'pevač': 'pjevač','pleni': 'plijeni',  'pobeg': 'pobjeg', 'podel': 'podijel',
     'podne': 'podne', 'pomer': 'pomjer','ponet': 'ponijet',
@@ -207,12 +216,14 @@ STEMS = {
     'rešav': 'rješav', 'rešen': 'riješen', 'saose': 'saosje',
     'saves': 'savjes','savet': 'savjet', 'scena': 'scena', 'scene': 'scene',
     'sceni': 'sceni', 'sceno': 'sceno', 'scenu': 'scenu',
-    'sečiv': 'sječiv', 'sedeć': 'śedeć','sedom': 'sijedom', 'sekir': 'śekir',
+    'sečiv': 'sječiv', 'sedeć': 'śedeć','sedom': 'sijedom', 
+    'sejat': 'sijat','sekir': 'śekir',
     'sever': 'śever', 'sleta': 'slijeta', 'smeni': 'smijeni',
     'smenj': 'smjenj', 'smest': 'smjest', 'smešt': 'smješt',
     'smeši': 'smiješi', 'smeše': 'smiješe', 'smešn': 'smiješn',
     'snešk': 'snješk', 'sneži': 'snježi', 'sneža': 'snježa',
-    'spreč': 'spriječ', 'stale': 'stale', 'sutra': 'śutra','sused': 'susjed',
+    'spreč': 'spriječ', 'stale': 'stale','strel': 'strijel', 
+    'sutra': 'śutra','sused': 'susjed',
     'svedo': 'svjedo', 'svesn': 'svjesn', 'svest': 'svijest',
     'svetl': 'svijetl', 'sveža': 'svježa', 'sveže': 'svježe',
     'sveži': 'svježi', 'svežu': 'svježu', 'svide': 'svidje',
@@ -225,15 +236,16 @@ STEMS = {
     'umetn': 'umjetn', 'usled': 'usljed', 'usmen': 'usmen',
     'usmer': 'usmjer', 'uspeh': 'uspjeh', 'uspev': 'uspijev',
     'uvest': 'uvest','uvežb': 'uvježb', 'uvide': 'uvidje', 
-    'uvred': 'uvrijed', 'uvređ': 'uvrijeđ','večit': 'vječit',
+    'uvred': 'uvrijed', 'uvređ': 'uvrijeđ','vekov': 'vjekov','večit': 'vječit',
     'venac': 'vijenac', 'venča': 'vjenča','veran': 'vjeran', 'verid': 'vjerid',
     'veruj': 'vjeruj', 'vetar': 'vjetar', 'vesti': 'vijesti',
-    'vežba': 'vježba', 'videl': 'vidjel', 'videt': 'vidjet',
+    'vežba': 'vježba','vejav': 'vijav','vever': 'vjever',
+    'videl': 'vidjel', 'videt': 'vidjet',
     'videv': 'vidjev', 'vredn': 'vrijedn', 'vređa': 'vrijeđa',
     'vreme': 'vrijeme', 'vrtet': 'vrtjet', 'vrtel': 'vrtjel',
-    'zamen': 'zamjen', 'zamer': 'zamjer', 'zapre': 'zapre',
-    'zased': 'zasijed','zasel': 'zasjel','zases': 'zasjes',
-    'zaver': 'zavjer', 'zaves': 'zavjes',
+    'zamen': 'zamjen', 'zamer': 'zamjer', 'zapev': 'zapjev','zapre': 'zapre',
+    'zased': 'zasijed','zasel': 'zasjel','zases': 'zasjes','zavej': 'zavij',
+    'zaver': 'zavjer', 'zaves': 'zavjes','zavet': 'zavjet',
     'zvezd': 'zvijezd', 'čovek': 'čovjek', 'želel': 'željel',
     'želet': 'željet', 'živel': 'živjel', 'živet': 'živjet',
     'živev': 'živjev', 'žudel': 'žudel', 'žutet': 'žutjet',
@@ -246,8 +258,9 @@ STEMS = {
     'ceni': 'cijeni','cent': 'cent', 'cenu': 'cijenu',
     'cepa': 'cijepa', 'crev': 'crijev',  'deci': 'deci',
     'deco': 'djeco', 'deli': 'dijeli', 'dele': 'dijele',
-    'deča': 'dječa', 'deči': 'dječi','dečj': 'dječij', 'done': 'donije',
-    'dozv': 'dozv', 'dvem': 'dvjem', 'gnev': 'gnjev',
+    'deča': 'dječa', 'deči': 'dječi','dečj': 'dječij',
+    'deob': 'diob', 'done': 'donije',
+    'dozv': 'dozv','dren': 'drijen', 'dvem': 'dvjem', 'gnev': 'gnjev',
     'greh': 'grijeh', 'hleb': 'hljeb', 'htel': 'htjel',
     'isec': 'isijec', 'izbe': 'izbje', 'izel' : 'iźel',
     'lepš': 'ljepš','leka': 'lijeka', 'leku': 'lijeku', 'lenj': 'lijen',
@@ -281,8 +294,8 @@ STEMS = {
     'veru': 'vjeru', 'vetr': 'vjetr', 'veći': 'veći',
     'veče': 'veče', 'večn': 'vječn', 'vešt': 'vješt',
     'vode': 'vode', 'vole': 'volje', 'volj': 'volj',
-    'vred': 'vrijed', 'zeva': 'zijeva', 'zver': 'zvijer',
-    'žele': 'žele',
+    'vred': 'vrijed', 'zdel': 'zdjel','zeva': 'zijeva', 
+    'zver': 'zvijer','žele': 'žele',
 }
 
 STEM_FRAZE = {
@@ -302,20 +315,18 @@ STEM_FRAZE = {
 'Savet za stran investitor': 'Savjet za stran investitor',
 'Svetsk zdravstven organizacij': 'Svjetsk zdravstven organizacij',
 'Svetsk trgovinsk organizacij': 'Svjetsk trgovinsk organizacij',
-'Svetsk bank': 'Svjetsk bank'
+'Svetsk bank': 'Svjetsk bank',
+
 
 }
 NE_IJEKAVIZIRAJ_FRAZE = [
-    r'crven[a-zčćžšđ]*\s+zvezd[a-zčćžšđ]*',  
-    r'dečan[a-zčćžšđ]*\s+ulic[a-zčćžšđ]*'
+    r'crven[a-zčćžšđ]*\s+zvezd[a-zčćžšđ]*',
+    r'црвен[а-яђјљњћџ]*\s+звезд[а-яђјљњћџ]*',
+    r'dečan[a-zčćžšđ]*\s+ulic[a-zčćžšđ]*',
+    r'дечан[а-яђјљњћџ]*\s+улиц[а-яђјљњћџ]*'
 ]
 
-# Hvata tačno 2 riječi odvojene razmakom unutar navodnika
-_DVIJE_RIJECI = r'[^\s"\'„“”«»’\n]+\s+[^\s"\'„“”«»’\n]+'
 
-NAVODNICI_REGEX = re.compile(
-    rf'("{_DVIJE_RIJECI}"|\'{_DVIJE_RIJECI}\'|„{_DVIJE_RIJECI}[“”]|«{_DVIJE_RIJECI}»|»{_DVIJE_RIJECI}«|’{_DVIJE_RIJECI}’)'
-)
 
 
 ZASTICENE_FRAZE_REGEX = re.compile(
@@ -348,7 +359,7 @@ KONTEKST_MAPE = [
     "sudi", "sude", "zamer", "zamjer", "okuplj", "okup", "prolaz", "proš", "pros", "žuri", "zuri", "žure", "zure",
     "navik", "izać", "izac", "izaš", "izas", "izlaz", "meša", "miješ", "mijes",
     "sklon", "sklanj", "brin", "brig", "stid", "gomil", "masu", "mase", "masi", "masom", "puno", "punog", "punom", "gužv", "guzv",
-    "mišljenj", "misljenj", "očim", "ocim", "očiju", "ociju", "okom", "sramot", "dođi", "uđi"),
+    "mišljenj", "misljenj", "očim", "ocim", "očiju", "ociju", "okom", "sramot", "dođi", "uđi", "zaboga", "celom", "cijelo", "na"),
      'mape_grupa2': {'svet': 'svet', 'sveta': 'sveta', 'svetu': 'svetu', 'svetom': 'svetom', },
      'mape_grupa1': {'svet': 'svijet', 'sveta': 'svijeta', 'svetu': 'svijetu', 'svetom': 'svijetom', 'svetovi': 'svjetovi', 'svetova': 'svjetova', 'svetovima': 'svjetovima', 'svete': 'svijete'}},
     {'ekavski': {'selo', 'sela', 'selu', 'selom', 'selima'},
@@ -356,11 +367,11 @@ KONTEKST_MAPE = [
      'mape_grupa1': {'selo': 'sjelo', 'sela': 'sjela', 'selu': 'sjelu', 'selom': 'sjelom', 'selima': 'sjelima'},
      'mape_grupa2': {}},
     {'ekavski': {'dela', 'delu', 'delo', 'delima', 'delom','delovima'},
-     'kljucevi1': ('kuć', 'poslovn', 'prostor', 'imovin', 'zemljišt', 'plac', 'soba', 'sprat', 'zgrad', 'dvorišt', 'ispit', 'prijemn', 'završn', 'dipl', 'posl', 'centr', 'donj', 'ošte','optužnic', 'iskaz', 'spis', 'tužb', 'presud', 'zahtjev', 'zahtev', 'obrazloženj', 'izrek', 'dokaz'),
+     'kljucevi1': ('kuć', 'poslovn', 'prostor', 'imovin', 'zemljišt', 'plac', 'soba', 'sprat', 'zgrad', 'dvorišt', 'ispit', 'prijemn', 'završn', 'dipl', 'posl', 'centr', 'donj', 'ošte','optužnic', 'iskaz', 'spis', 'tužb', 'presud', 'zahtjev', 'zahtev', 'obrazloženj', 'izrek', 'dokaz', 'roman'),
      'mape_grupa1': {'dela': 'dijela', 'delu': 'dijelu', 'delom': 'dijelom','delovima': 'djelovima'},
      'mape_grupa2': {'dela': 'djela', 'delu': 'djelu', 'delo': 'djelo', 'delima': 'djelima', 'delom': 'djelom'}},
     {'ekavski': {'veće', 'veća', 'veću', 'većim', 'većeg', 'većoj'},
-     'kljucevi1': ('glomazn', 'gabarit', 'velik', 'poras', 'poveć', 'broj', 'dimenzij', 'tež', 'vis', 'šir', 'manj', 'dupl', 'obim', 'malo', 'pažnj','nesreć','cijen'),
+     'kljucevi1': ('glomazn', 'gabarit', 'velik', 'poras', 'poveć', 'broj', 'dimenzij', 'tež', 'vis', 'šir', 'manj', 'dupl', 'obim', 'malo', 'pažnj','nesreć','cijen','cena','cene','ceni','cenu'),
      'mape_grupa1': {},
      'mape_grupa2': {'veće': 'vijeće', 'veća': 'vijeća', 'veću': 'vijeću', 'većim': 'vijećima', 'većeg': 'vijeća', 'većoj': 'vijeću'}},
     {'ekavski': {'primene', 'primena', 'primeni', 'primenu', 'primenom', 'primenama'},
@@ -524,11 +535,7 @@ KONTEKST_MAPE = [
 ]
 
 # --- REGEX MAPE ZA ANVIL/SKULPT KOMPATIBILNOST ---
-SKINI_DZ_MAPA = {
-    'č': 'c', 'ć': 'c', 'š': 's', 'ž': 'z', 'đ': 'dj',
-    'Č': 'C', 'Ć': 'C', 'Š': 'S', 'Ž': 'Z', 'Đ': 'DJ'
-}
-SKINI_DZ_REGEX = re.compile(r'[čćšžđČĆŠŽĐ]')
+
 
 CIR_U_LAT_MAPA = {
     'Љ': 'Lj', 'Њ': 'Nj', 'Џ': 'Dž', 'љ': 'lj', 'њ': 'nj', 'џ': 'dž',
@@ -554,10 +561,9 @@ LAT_U_CIR_MAPA = {
 LAT_U_CIR_REGEX = re.compile('|'.join(re.escape(k) for k in LAT_U_CIR_MAPA))
 
 CIR_DETEKCIJA = re.compile(r'[Ѐ-ӿ]')
-DZ_DETEKCIJA = re.compile(r'[čćžšđČĆŽŠĐŚś]')
+
 
 CIR_SET = frozenset(CIR_U_LAT_MAPA.keys())
-DZ_SET = frozenset(SKINI_DZ_MAPA.keys()) | {'Ś', 'ś'}
 E_SLOVA_SET = frozenset('eEеЕ')
 FRAZE_OKIDACI = ('savet', 'bel', 'deda', 'snešk', 'snesk', 'mlečn', 'mlecn', 'već', 'vec', 'svetsk')
 
@@ -579,8 +585,7 @@ def _ima_e(s):
             return True
     return False
 
-def skini_kvacice(tekst):
-    return SKINI_DZ_REGEX.sub(lambda m: SKINI_DZ_MAPA[m.group(0)], tekst)
+
 
 def cirilica_u_latinicu(tekst):
     return CIR_U_LAT_REGEX.sub(lambda m: CIR_U_LAT_MAPA[m.group(0)], tekst)
@@ -617,24 +622,19 @@ IMENA_IZUZECI_REGEX = re.compile(
     r'bela|bele|beli|belo|belu|belom|'
     r'slepč|slepc|sedić|sedic|seden|sedlar|unesk|cvetk|penelop|meri|penezi|'
     r'svetlan|cvetan|senk|nedeljk|delimi|delivoj|mate|rome|sretk|jelisav|'
-    r'veric|veroljub|zvezdan|savet|zvezdosl|mesi|vetrani)'
+    r'veric|veroljub|zvezdan|savet|zvezdosl|mesi|vetrani|volter)'
 )
 
 DOZVOLJENI_VELIKO_REGEX = re.compile(r'^(?:nemci|nemcima|nemaca|belil|verova)')
 
 PREKOMPAJLOVANE_FRAZE = []
 for fraza, zamjena in sorted(STEM_FRAZE.items(), key=lambda x: len(x[0]), reverse=True):
-
-    regex_djelovi = []
-    for d in fraza.split():
-        cisto = skini_kvacice(d)
-        varijante = [re.escape(d), re.escape(cisto)] if cisto != d else [re.escape(d)]
-        regex_djelovi.append("(" + "|".join(varijante) + ")")
-    
+    regex_djelovi = ["(" + re.escape(d) + ")" for d in fraza.split()]
     slova_pat = r"([a-zA-ZčćžšđČĆŽŠĐЀ-ӿ]*)"
-    spojnica = f"{slova_pat}\\s+" if fraza in STEM_FRAZE else r"\s+"
+    spojnica = f"{slova_pat}\\s+"
     pattern_str = r"\b" + spojnica.join(regex_djelovi) + slova_pat + r"\b"
     PREKOMPAJLOVANE_FRAZE.append((re.compile(pattern_str, re.IGNORECASE), fraza.split(), zamjena.split()))
+
 
 # --- KEŠ MEMORIJA ZA BEZKONTEKSTNE RIJEČI ---
 RIJEC_KES = {}
@@ -675,13 +675,12 @@ def _sacuvaj_velika_slova(izv, zam):
 def _zamijeni_frazu_match(match, ekavski_words, ijekavski_words):
     izv = match.group(0)
     je_cir = bool(CIR_DETEKCIJA.search(izv))
-    ima_dz_izv = bool(DZ_DETEKCIJA.search(izv))
     
     novi_djelovi = []
     w_brojac = 0
     for tok in re.split(r'([a-zA-ZčćžšđČĆŽŠĐŚś]+)', izv):
         if WORD_ONLY_REGEX.match(tok) and w_brojac < len(ekavski_words):
-            ek_cisto = skini_kvacice(ekavski_words[w_brojac])
+            ek_cisto = ekavski_words[w_brojac]
             nastavak = tok[len(ek_cisto):] if len(tok) >= len(ek_cisto) else ""
             novi_djelovi.append(_sacuvaj_velika_slova(tok, ijekavski_words[w_brojac] + nastavak))
             w_brojac += 1
@@ -691,7 +690,7 @@ def _zamijeni_frazu_match(match, ekavski_words, ijekavski_words):
     lat_zam = "".join(novi_djelovi)
     if je_cir:
         return latinica_u_cirilicu(lat_zam)
-    return lat_zam if ima_dz_izv else skini_kvacice(lat_zam)
+    return lat_zam
 
 GRANICNICI_KONTEKSTA = {'.', ';', '!', '?', '\n'}
 
@@ -840,8 +839,7 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
 
 
         je_cirilica = _ima_cir(dio)
-        ima_dz = _ima_dz(dio)
-
+        
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
         r_low = rijec_lat.lower()
 
@@ -873,7 +871,8 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         if je_cirilica:
             izlaz = latinica_u_cirilicu(tekst_ijekavski)
         else:
-            izlaz = tekst_ijekavski if ima_dz else skini_kvacice(tekst_ijekavski)
+            izlaz = tekst_ijekavski
+
 
         if not je_all_caps and not je_kontekstna and not je_dvosmisleno_ime and len(RIJEC_KES) < MAX_KES_VELICINA:
             RIJEC_KES[dio] = izlaz
@@ -928,17 +927,13 @@ def _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
     if r_low not in NIJE_PREZIME_IZUZECI and PREZIMENA_SUFIKSI_REGEX.match(r_low):
         return True
     return False
-_IMA_NAVODNIK_SET = frozenset('"\'„“”«»’')
-_FRAZE_OKIDACI_ZASTITA = ('crven', 'dečan', 'decan', 'црвен', 'дечан')
+
+_FRAZE_OKIDACI_ZASTITA = ('crven', 'dečan', 'црвен', 'дечан')
 _TOKEN_VRATI_REGEX = re.compile(r'zzztoken(\d+)zzz')
 
-def _zastiti_fraze_i_navodnike(tekst):
-    # Brzi izlaz: ako nema navodnika ni ključnih riječi, ne radi ništa!
-    ima_navodnik = any(c in _IMA_NAVODNIK_SET for c in tekst)
+def _zastiti_fraze(tekst):
     t_low = tekst.lower()
-    ima_frazu = any(ok in t_low for ok in _FRAZE_OKIDACI_ZASTITA)
-
-    if not ima_navodnik and not ima_frazu:
+    if not any(ok in t_low for ok in _FRAZE_OKIDACI_ZASTITA):
         return tekst, None
 
     zasticeno = []
@@ -948,40 +943,7 @@ def _zastiti_fraze_i_navodnike(tekst):
         zasticeno.append(match.group(0))
         return f"zzztoken{idx}zzz"
 
-    if ima_navodnik:
-        tekst = NAVODNICI_REGEX.sub(sacuvaj, tekst)
-
-    if ima_frazu:
-        if _ima_cir(tekst):
-            lat_tekst = cirilica_u_latinicu(tekst)
-            rezultat = []
-            posljednji_lat = 0
-            posljednji_orig = 0
-
-            while True:
-                m = ZASTICENE_FRAZE_REGEX.search(lat_tekst[posljednji_lat:])
-                if not m:
-                    break
-
-                start = posljednji_lat + m.start()
-                end = posljednji_lat + m.end()
-
-                orig_start = posljednji_orig + len(latinica_u_cirilicu(lat_tekst[posljednji_lat:start]))
-                orig_end = orig_start + len(latinica_u_cirilicu(lat_tekst[start:end]))
-
-                rezultat.append(tekst[posljednji_orig:orig_start])
-                idx = len(zasticeno)
-                zasticeno.append(tekst[orig_start:orig_end])
-                rezultat.append(f"zzztoken{idx}zzz")
-
-                posljednji_lat = end
-                posljednji_orig = orig_end
-
-            rezultat.append(tekst[posljednji_orig:])
-            tekst = "".join(rezultat)
-        else:
-            tekst = ZASTICENE_FRAZE_REGEX.sub(sacuvaj, tekst)
-
+    tekst = ZASTICENE_FRAZE_REGEX.sub(sacuvaj, tekst)
     return tekst, zasticeno
 
 
@@ -1006,7 +968,7 @@ def prevedi_cijeli_tekst(tekst):
             rezultat.append(p)
             continue
 
-        p_zasticen, zasticeno = _zastiti_fraze_i_navodnike(p)
+        p_zasticen, zasticeno = _zastiti_fraze(p)
 
         if _je_all_caps_blok(p_zasticen):
             preveden = zamijeni_rijeci(p_zasticen, poznata_imena=poznata_imena)
