@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaejjj',
+EXACT = {'anae': 'anaekkk',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -593,18 +593,25 @@ WORD_ONLY_REGEX = re.compile(r'^[a-zA-ZčćžšđČĆŽŠĐŚś]+$')
 EO_IZUZECI = {"pepeo", "video", "stereo", "rodeo", "cameo", "kameo", "paleo", "neo", "geodeo", "seo", "sedeo"}
 
 # Vlastita imena i prezimena
-IMENA_IZUZECI_REGEX = re.compile(
-    r'^(?:vera|veri|veru|vere|vero|verom|'
-    r'senka|senke|senki|senku|senko|senkom|'
-    r'lepa|lepe|lepi|lepu|lepo|lepom|'
-    r'sneža|sneže|sneži|snežu|snežo|snežom|sneza|sneze|snezi|snezu|snezo|snezom|snežan|snezan|'
-    r'bela|bele|beli|belo|belu|belom|'
-    r'slepč|slepc|sedić|sedic|seden|sedlar|unesk|cvetk|penelop|meri|penezi|'
-    r'svetlan|cvetan|senk|nedeljk|delimi|delivoj|mate|rome|sretk|jelisav|'
-    r'veric|veroljub|zvezdan|savet|zvezdosl|mesi|vetrani|volter)'
+IMENA_IZUZECI_SET = frozenset({
+    'vera', 'veri', 'veru', 'vere', 'vero', 'verom',
+    'senka', 'senke', 'senki', 'senku', 'senko', 'senkom',
+    'lepa', 'lepe', 'lepi', 'lepu', 'lepo', 'lepom',
+    'sneža', 'sneže', 'sneži', 'snežu', 'snežo', 'snežom',
+    'sneza', 'sneze', 'snezi', 'snezu', 'snezo', 'snezom',
+    'snežan', 'snezan',
+    'bela', 'bele', 'beli', 'belo', 'belu', 'belom',
+})
+
+IMENA_IZUZECI_PREFIKSI = (
+    'slepč', 'slepc', 'sedić', 'sedic', 'seden', 'sedlar', 'unesk', 'cvetk',
+    'penelop', 'meri', 'penezi', 'svetlan', 'cvetan', 'senk', 'nedeljk',
+    'delimi', 'delivoj', 'mate', 'rome', 'sretk', 'jelisav',
+    'verić', 'veroljub', 'zvezdan', 'savet', 'zvezdosl', 'mesi', 'vetrani', 'volter'
 )
 
-DOZVOLJENI_VELIKO_REGEX = re.compile(r'^(?:nemci|nemcima|nemaca|belil|verova)')
+DOZVOLJENI_VELIKO_SET = frozenset({'nemci', 'nemcima', 'nemaca', 'belil', 'verova'})
+
 
 
 
@@ -722,8 +729,10 @@ def _provjeri_ime_obicni_tekst(rijec_lat, r_low, tokeni, indeks):
     if not rijec_lat[0].isupper():
         return False, False, False
 
-    je_dozvoljeno = bool(DOZVOLJENI_VELIKO_REGEX.match(r_low))
-    if je_dozvoljeno or r_low.startswith("veruj") or not IMENA_IZUZECI_REGEX.match(r_low):
+    je_dozvoljeno = bool((r_low in DOZVOLJENI_VELIKO_SET)
+)
+    if je_dozvoljeno or r_low.startswith("veruj") or not (r_low in IMENA_IZUZECI_SET or r_low.startswith(IMENA_IZUZECI_PREFIKSI)):
+
         return False, False, False
 
     if not _je_pocetak_recenice(tokeni, indeks):
@@ -971,7 +980,7 @@ def _izvuci_imena_i_prezimena(pasusi):
                 if _je_prvo_veliko(rijec_lat):
                     if not _je_pocetak_recenice(tokeni, i):
                         r_low = rijec_lat.lower()
-                        if not DOZVOLJENI_VELIKO_REGEX.match(r_low):
+                        if not (r_low in DOZVOLJENI_VELIKO_SET):
                             pronadjena.add(r_low)
     return pronadjena
 
@@ -982,9 +991,11 @@ def _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
     """Odlučuje da li je riječ u ALL CAPS tekstu vlastito ime ili prezime."""
     if r_low in poznata_imena:
         return True
-    if DOZVOLJENI_VELIKO_REGEX.match(r_low) or r_low.startswith("veruj"):
+    if r_low in DOZVOLJENI_VELIKO_SET or r_low.startswith("veruj"):
+
         return False
-    if IMENA_IZUZECI_REGEX.match(r_low):
+    if r_low in IMENA_IZUZECI_SET or r_low.startswith(IMENA_IZUZECI_PREFIKSI):
+
         return True
     if r_low not in NIJE_PREZIME_IZUZECI and PREZIMENA_SUFIKSI_REGEX.match(r_low):
         return True
