@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeddd',
+EXACT = {'anae': 'anaettt',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -782,24 +782,25 @@ def _rijesi_kontekstnu_rijec(rijec_lat, r_low, tokeni, indeks, formatiraj):
 
 
 
-_STEMS_PO_SLOVU = {}
+_STEMS_PO_4PREFIKSU = {}
 for _k in sorted(STEMS.keys(), key=len, reverse=True):
     if len(_k) >= 4:
-        _STEMS_PO_SLOVU.setdefault(_k[0], []).append(_k)
+        _STEMS_PO_4PREFIKSU.setdefault(_k[:4], []).append(_k)
 
 def _nadji_korijen(tekst_low):
     n = len(tekst_low)
     if n < 4:
         return None, -1
-    po_slovu = _STEMS_PO_SLOVU
+    po_pref = _STEMS_PO_4PREFIKSU
     for i in range(n - 3):
-        kandidati = po_slovu.get(tekst_low[i])
+        kandidati = po_pref.get(tekst_low[i:i+4])
         if kandidati:
             ostatak = tekst_low[i:]
             for k in kandidati:
                 if ostatak.startswith(k):
                     return k, i
     return None, -1
+
 
 def _formatiraj_rijec(izv, cilj, je_all_caps):
     return cilj.upper() if je_all_caps else _sacuvaj_velika_slova(izv, cilj)
