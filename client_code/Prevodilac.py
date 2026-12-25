@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeanae',
+EXACT = {'anae': 'anaeeeeeeeb',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -793,10 +793,29 @@ def _rijesi_kontekstnu_rijec(rijec_lat, r_low, tokeni, indeks, formatiraj):
 
 
 
+_STEM_4GRAMI_SA_E = frozenset(
+    k[i:i+4]
+    for k in STEMS.keys()
+    for i in range(len(k) - 3)
+    if 'e' in k[i:i+4]
+)
+
 _STEMS_REGEX = None
 
 def _nadji_korijen(tekst_low):
     global _STEMS_REGEX
+    n = len(tekst_low)
+    if n < 4:
+        return None, -1
+
+    ima_kandidata = False
+    for i in range(n - 3):
+        if tekst_low[i:i+4] in _STEM_4GRAMI_SA_E:
+            ima_kandidata = True
+            break
+    if not ima_kandidata:
+        return None, -1
+
     if _STEMS_REGEX is None:
         _STEMS_REGEX = re.compile(
             '|'.join(re.escape(k) for k in sorted(STEMS.keys(), key=len, reverse=True))
@@ -805,6 +824,7 @@ def _nadji_korijen(tekst_low):
     if m:
         return m.group(0), m.start()
     return None, -1
+
 
 
 
