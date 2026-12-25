@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaettt',
+EXACT = {'anae': 'anaeggg',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -865,26 +865,21 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
     T_FRAZE += t1 - t0
     T_SPLIT_RIJECI += t2 - t1
 
-    rezultat = []
     kes = RIJEC_KES
     e_det = E_DETEKCIJA.search
     cir_det = CIR_DETEKCIJA.search
 
-    for i, dio in enumerate(tokeni):
-        if i % 2 == 0:
-            if dio:
-                rezultat.append(dio)
-            continue
+    for i in range(1, len(tokeni), 2):
+        dio = tokeni[i]
         if not dio:
             continue
         if not je_all_caps and dio in kes:
-            rezultat.append(kes[dio])
+            tokeni[i] = kes[dio]
             continue
 
         if not e_det(dio):
             r_low_raw = dio.lower()
             if r_low_raw not in ('nisu', 'нису') and not r_low_raw.startswith(('sutra', 'сутра')):
-                rezultat.append(dio)
                 continue
 
         je_cirilica = bool(cir_det(dio))
@@ -895,7 +890,6 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             prethodna = tokeni[i - 2]
             prethodna_low = (cirilica_u_latinicu(prethodna) if cir_det(prethodna) else prethodna).lower()
             if prethodna_low.startswith('crven'):
-                rezultat.append(dio)
                 continue
 
         nadjeni_korijen = (None, -1)
@@ -908,7 +902,6 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             if nadjeni_korijen[0] is None:
                 if not je_all_caps and len(kes) < MAX_KES_VELICINA:
                     kes[dio] = dio
-                rezultat.append(dio)
                 continue
 
         je_dvosmisleno_ime = False
@@ -916,7 +909,6 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
 
         if je_all_caps:
             if _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
-                rezultat.append(dio)
                 continue
         else:
             preskoci, je_dvosmisleno_ime, preskoci_exact_i_stems = _provjeri_ime_obicni_tekst(
@@ -925,7 +917,6 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             if preskoci:
                 if not je_dvosmisleno_ime and len(kes) < MAX_KES_VELICINA:
                     kes[dio] = dio
-                rezultat.append(dio)
                 continue
 
         tekst_ijekavski, je_kontekstna = _prevedi_lat_rijec(
@@ -937,10 +928,10 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         if not je_all_caps and not je_kontekstna and not je_dvosmisleno_ime and len(kes) < MAX_KES_VELICINA:
             kes[dio] = izlaz
 
-        rezultat.append(izlaz)
+        tokeni[i] = izlaz
 
     T_PETLJA += time.time() - t2
-    return "".join(rezultat)
+    return "".join(tokeni)
 # --- OBRADA TEKSTA PISANOG VELIKIM SLOVIMA (NASLOVI I ALL CAPS PASUSI) ---
 
 PREZIMENA_SUFIKSI_REGEX = re.compile(
