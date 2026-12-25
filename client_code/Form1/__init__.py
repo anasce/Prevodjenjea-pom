@@ -2,15 +2,20 @@ import random
 from ._anvil_designer import Form1Template
 from anvil import *
 import anvil.server
+import anvil.js
 from .. import Prevodilac
+
 
 class Form1(Form1Template):
   def __init__(self, **properties):
     super().__init__(**properties)
-    # self.server_je_budan = False
 
     self.column_panel_1.role = None
     self.column_panel_1.visible = True
+
+    # Isključuje beskonačno širenje polja da bi se pojavio skrolbar
+    self.text_area_1.auto_expand = False
+    self.text_area_2.auto_expand = False
 
     self.akcije_panel = FlowPanel(align="left")
 
@@ -30,14 +35,13 @@ class Form1(Form1Template):
     self.clear_btn.set_event_handler("click", self.obrisi_tekst)
 
     self.broji_btn = Button(
-      text="Aa",
-      icon=None,
-      bold=True,
-      tooltip="Izbroj karaktere, slova i riječi"
+      text="",
+      icon="fa:bar-chart",
+      tooltip="Prikaži statistiku teksta (karakteri, slova, riječi)"
     )
     self.broji_btn.set_event_handler("click", self.izbroj_na_klik)
 
-    self.brojac_label = Label(text="0 karaktera | 0 slova | 0 riječi", foreground="#666666")
+    self.brojac_label = Label(text="", foreground="#666666", visible=False)
 
     self.akcije_panel.add_component(self.copy_btn)
     self.akcije_panel.add_component(self.clear_btn)
@@ -65,7 +69,6 @@ class Form1(Form1Template):
     self.column_panel_1.add_component(self.flow_desno)
 
   def otvori_buymeacoffee(self, **event_args):
-    import anvil.js
     anvil.js.window.open("https://patreon.com", "_blank")
 
   def azuriraj_brojac(self, tekst):
@@ -73,6 +76,7 @@ class Form1(Form1Template):
     br_slova = sum(1 for c in tekst if c.isalpha())
     br_rijeci = len(tekst.split()) if tekst.strip() else 0
     self.brojac_label.text = f"{br_karaktera} karaktera | {br_slova} slova | {br_rijeci} riječi"
+    self.brojac_label.visible = True
 
   def izbroj_na_klik(self, **event_args):
     self.azuriraj_brojac(self.text_area_2.text or "")
@@ -81,14 +85,14 @@ class Form1(Form1Template):
     tekst = self.text_area_2.text or ""
     if not tekst.strip():
       return
-    import anvil.js
     anvil.js.window.navigator.clipboard.writeText(tekst)
     Notification("Prevedeni tekst je kopiran!", timeout=2).show()
 
   def obrisi_tekst(self, **event_args):
     self.text_area_1.text = ""
     self.text_area_2.text = ""
-    self.azuriraj_brojac("")
+    self.brojac_label.text = ""
+    self.brojac_label.visible = False
 
   @handle("button_1", "click")
   def button_1_click(self, **event_args):
@@ -96,11 +100,12 @@ class Form1(Form1Template):
       return
 
     self.button_1.enabled = False
+    self.brojac_label.text = ""
+    self.brojac_label.visible = False
     result = Prevodilac.ijekavizuj_tekst(self.text_area_1.text)
     self.text_area_2.text = result
     self.button_1.enabled = True
 
-import anvil.js
 
 anvil.js.window.eval("""
 (function() {
@@ -108,6 +113,10 @@ anvil.js.window.eval("""
 
   const style = document.createElement('style');
   style.textContent = `
+    textarea.anvil-component {
+      overflow-y: auto !important;
+      max-height: 260px;
+    }
     #praznicni-prostor {
       position: fixed;
       top: 0;
