@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaana',
+EXACT = {'anae': 'anaeanae',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -648,7 +648,7 @@ def _get_prekompajlovane_fraze():
 
 # --- KEŠ MEMORIJA ZA BEZKONTEKSTNE RIJEČI ---
 RIJEC_KES = {}
-MAX_KES_VELICINA = 15000
+MAX_KES_VELICINA = 50000
 
 def _je_pocetak_recenice(tokeni, indeks):
     """Provjerava da li je riječ na indeksu na početku teksta ili nakon . ! ? \n"""
@@ -944,18 +944,16 @@ NIJE_PREZIME_IZUZECI = {
      'dedov',  'sneg', 'led', 'vetar', 'cvet', 'svet', 'vek', 'lek'
 }
 
+_MALA_SLOVA = frozenset("abcdefghijklmnopqrstuvwxyzčćžšđśабвгдђежзијклљмнњопрстћуфхцчџш")
+_VELIKA_SLOVA = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZČĆŽŠĐŚАБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ")
+
 def _je_all_caps_blok(blok):
-    """Provjerava da li je cijeli pasus/blok pisan velikim slovima bez ijednog malog slova."""
-    ima_slovo = False
-    for c in blok:
-        if c != c.upper():
-            return False
-        if c != c.lower():
-            ima_slovo = True
-    return ima_slovo
+    znakovi = set(blok)
+    if znakovi & _MALA_SLOVA:
+        return False
+    return bool(znakovi & _VELIKA_SLOVA)
 
 def _izvuci_imena_i_prezimena(pasusi):
-    """Iz prvih 50 običnih pasusa izvlači vlastita imena i prezimena pisana velikim početnim slovom."""
     pronadjena = set()
     pregledano = 0
     for p in pasusi:
@@ -974,6 +972,7 @@ def _izvuci_imena_i_prezimena(pasusi):
                         if not DOZVOLJENI_VELIKO_REGEX.match(r_low):
                             pronadjena.add(r_low)
     return pronadjena
+
 
 
 
@@ -1021,41 +1020,53 @@ def _vrati_zasticeno(tekst, zasticeno):
 
 
 def prevedi_cijeli_tekst(tekst):
+    global T_FRAZE, T_SPLIT_RIJECI, T_PETLJA
     if not tekst:
         return tekst
+
+    T_FRAZE = 0.0
+    T_SPLIT_RIJECI = 0.0
+    T_PETLJA = 0.0
     t0 = time.time()
-    pasusi = tekst.splitlines(True)
-    t_split = time.time() - t0
-    t_zastita = 0.0
-    t_prevod = 0.0
+
+    linije = tekst.splitlines(True)
     poznata_imena = None
     rezultat = []
+    obicni_bafer = []
+    bafer_duzina = [0]
 
-    for p in pasusi:
-        if not p.strip():
-            rezultat.append(p)
-            continue
-
-
-        ta = time.time()
-        p_zasticen, zasticeno = _zastiti_fraze(p)
-        t_zastita += time.time() - ta
-
-        tb = time.time()
-        if _je_all_caps_blok(p_zasticen):
-            if poznata_imena is None:
-                poznata_imena = _izvuci_imena_i_prezimena(pasusi)
-            preveden = zamijeni_rijeci(p_zasticen, poznata_imena=poznata_imena)
-        else:
-            preveden = zamijeni_rijeci(p_zasticen)
-        t_prevod += time.time() - tb
-
+    def isprazni_bafer():
+        if not obicni_bafer:
+            return
+        blok = "".join(obicni_bafer)
+        del obicni_bafer[:]
+        bafer_duzina[0] = 0
+        p_zasticen, zasticeno = _zastiti_fraze(blok)
+        preveden = zamijeni_rijeci(p_zasticen)
         rezultat.append(_vrati_zasticeno(preveden, zasticeno))
 
+    for linija in linije:
+        if not linija.strip():
+            obicni_bafer.append(linija)
+            bafer_duzina[0] += len(linija)
+            continue
+
+        if _je_all_caps_blok(linija):
+            isprazni_bafer()
+            if poznata_imena is None:
+                poznata_imena = _izvuci_imena_i_prezimena(linije)
+            p_zasticen, zasticeno = _zastiti_fraze(linija)
+            preveden = zamijeni_rijeci(p_zasticen, poznata_imena=poznata_imena)
+            rezultat.append(_vrati_zasticeno(preveden, zasticeno))
+        else:
+            obicni_bafer.append(linija)
+            bafer_duzina[0] += len(linija)
+            if bafer_duzina[0] >= 15000:
+                isprazni_bafer()
+
+    isprazni_bafer()
     mjerenje = f"[Fraze: {T_FRAZE:.2f}s | SplitR: {T_SPLIT_RIJECI:.2f}s | Petlja: {T_PETLJA:.2f}s | UKUPNO: {time.time() - t0:.2f}s]\n\n"
-
     return mjerenje + "".join(rezultat)
-
 
 if IMA_OS:
     def a_datoteku(ulaz, izlaz):
