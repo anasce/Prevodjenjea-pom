@@ -18,7 +18,7 @@ class Form1(Form1Template):
     self.text_area_2.auto_expand = False
 
     self.akcije_red = GridPanel()
-    self.akcije_panel = FlowPanel(align="left")
+    self.akcije_panel = FlowPanel(align="left", spacing="small")
     self.desni_akcije_panel = FlowPanel(align="right")
 
     self.copy_btn = Button(
@@ -32,7 +32,8 @@ class Form1(Form1Template):
     self.download_btn = Button(
       text="",
       icon="fa:download",
-      tooltip="Preuzmi prevedeni .txt fajl"
+      tooltip="Preuzmi prevedeni .txt fajl",
+      enabled=False
     )
     self.download_btn.set_event_handler("click", self.preuzmi_txt)
 
@@ -41,7 +42,10 @@ class Form1(Form1Template):
       icon="fa:upload",
       file_types=".txt",
       tooltip="Učitaj .txt fajl",
-      show_state=False
+      show_state=False,
+      role="default",
+      spacing_above="none",
+      spacing_below="none"
     )
     self.upload_loader.set_event_handler("change", self.ucitaj_txt)
 
@@ -104,6 +108,7 @@ class Form1(Form1Template):
       sadrzaj = file.get_bytes().decode("windows-1250", errors="replace")
     self.text_area_1.text = sadrzaj
     self.text_area_2.text = ""
+    self.download_btn.enabled = False
     self.brojac_label.text = ""
     self.brojac_label.visible = False
     Notification(f"Učitan fajl: {file.name}", timeout=2).show()
@@ -135,6 +140,7 @@ class Form1(Form1Template):
   def obrisi_tekst(self, **event_args):
     self.text_area_1.text = ""
     self.text_area_2.text = ""
+    self.download_btn.enabled = False
     self.brojac_label.text = ""
     self.brojac_label.visible = False
     self.upload_loader.clear()
@@ -145,10 +151,12 @@ class Form1(Form1Template):
       return
 
     self.button_1.enabled = False
+    self.download_btn.enabled = False
     self.brojac_label.text = ""
     self.brojac_label.visible = False
     result = Prevodilac.ijekavizuj_tekst(self.text_area_1.text)
     self.text_area_2.text = result
+    self.download_btn.enabled = bool(result.strip())
     self.button_1.enabled = True
 
 anvil.js.window.eval("""
@@ -160,6 +168,11 @@ anvil.js.window.eval("""
     textarea.anvil-component {
       overflow-y: auto !important;
       max-height: 260px;
+    }
+    .anvil-file-loader label.btn {
+      padding: 6px 12px !important;
+      margin: 0 !important;
+      line-height: 1.42857143 !important;
     }
     #praznicni-prostor {
       position: fixed;
