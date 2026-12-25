@@ -17,7 +17,43 @@ class Form1(Form1Template):
     self.text_area_1.auto_expand = False
     self.text_area_2.auto_expand = False
 
-    self.akcije_panel = FlowPanel(align="left", spacing="small")
+    # --- GORNJI PANEL (ispod prvog polja: Upload i Obriši) ---
+    self.gornji_panel = FlowPanel(align="left", spacing="small")
+
+    self.upload_btn = Button(
+      text="",
+      icon="fa:upload",
+      tooltip="Učitaj .txt fajl"
+    )
+    self.upload_btn.set_event_handler("click", self.otvori_upload)
+
+    self.upload_loader = FileLoader(
+      file_types=".txt",
+      visible=False
+    )
+    self.upload_loader.set_event_handler("change", self.ucitaj_txt)
+
+    self.clear_btn = Button(
+      text="",
+      icon="fa:trash",
+      tooltip="Obriši sve"
+    )
+    self.clear_btn.set_event_handler("click", self.obrisi_tekst)
+
+    self.gornji_panel.add_component(self.upload_btn)
+    self.gornji_panel.add_component(self.clear_btn)
+    self.gornji_panel.add_component(self.upload_loader)
+
+    # Ubacuje gornji panel tačno ispod text_area_1
+    komponente = self.column_panel_1.get_components()
+    if self.text_area_1 in komponente:
+      idx = komponente.index(self.text_area_1)
+      self.column_panel_1.add_component(self.gornji_panel, index=idx + 1)
+    else:
+      self.column_panel_1.add_component(self.gornji_panel)
+
+    # --- DONJI PANEL (ispod drugog polja: Copy, Download, Statistika) ---
+    self.donji_panel = FlowPanel(align="left", spacing="small")
 
     self.copy_btn = Button(
       text="",
@@ -35,19 +71,6 @@ class Form1(Form1Template):
     )
     self.download_btn.set_event_handler("click", self.preuzmi_txt)
 
-    self.upload_btn = Button(
-      text="",
-      icon="fa:upload",
-      tooltip="Učitaj .txt fajl"
-    )
-    self.upload_btn.set_event_handler("click", self.otvori_upload)
-
-    self.upload_loader = FileLoader(
-      file_types=".txt",
-      visible=False
-    )
-    self.upload_loader.set_event_handler("change", self.ucitaj_txt)
-
     self.broji_btn = Button(
       text="",
       icon="fa:bar-chart",
@@ -55,24 +78,14 @@ class Form1(Form1Template):
     )
     self.broji_btn.set_event_handler("click", self.izbroj_na_klik)
 
-    self.clear_btn = Button(
-      text="",
-      icon="fa:trash",
-      tooltip="Obriši sve"
-    )
-    self.clear_btn.set_event_handler("click", self.obrisi_tekst)
-
     self.brojac_label = Label(text="", foreground="#666666", visible=False)
 
-    self.akcije_panel.add_component(self.copy_btn)
-    self.akcije_panel.add_component(self.download_btn)
-    self.akcije_panel.add_component(self.upload_btn)
-    self.akcije_panel.add_component(self.broji_btn)
-    self.akcije_panel.add_component(self.clear_btn)
-    self.akcije_panel.add_component(self.brojac_label)
-    self.akcije_panel.add_component(self.upload_loader)
+    self.donji_panel.add_component(self.copy_btn)
+    self.donji_panel.add_component(self.download_btn)
+    self.donji_panel.add_component(self.broji_btn)
+    self.donji_panel.add_component(self.brojac_label)
 
-    self.column_panel_1.add_component(self.akcije_panel)
+    self.column_panel_1.add_component(self.donji_panel)
 
     self.donji_razmak = Spacer(height=55)
     self.column_panel_1.add_component(self.donji_razmak)
@@ -234,4 +247,3 @@ anvil.js.window.eval("""
   });
 })();
 """)
-
