@@ -1,7 +1,7 @@
 # E2I PREVODILAC 
 #https://gorgeous-small-dog.anvil.app
 import re
-import time
+
 
 try:
 
@@ -12,12 +12,13 @@ except ImportError:
     IMA_OS = False
 
 _BEZ_E_OSNOVE = (
-    'nisu',
-    'sutr'
+    'nisa','nisi','nisu',
+    'sutr','naks','nism'
 )
 
 
-EXACT = {'anae': 'anaeyyyy',
+EXACT = {
+    #'anae': 'anaeee',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -219,7 +220,7 @@ STEMS = {
     'poset': 'posjet', 'poseć': 'posjeć', 'posle': 'poslije','poter': 'potjer',
     'pover': 'povjer', 'povre': 'povrije', 'požel': 'poželj',
     'prene': 'prenije', 'preti': 'prijeti', 'prese': 'presje',
-    'preve': 'preve', 'prole': 'prolje', 'prose': 'prosje',
+    'preve': 'preve', 'prole': 'prolje', 'prose': 'prosje','puteš': 'puteš',
     'rasej': 'rasijan', 'razne': 'raznje', 'razre': 'razrije',
     'rešav': 'rješav', 'rešen': 'riješen', 'saose': 'saosje',
     'saves': 'savjes','savet': 'savjet', 'scena': 'scena', 'scene': 'scene',
@@ -279,7 +280,9 @@ STEMS = {
     'mese': 'mijese', 'mesn': 'mjesn',
     'mest': 'mjest', 'meša': 'miješa', 'mlek': 'mlijek',
     'nemc': 'njemc', 'neme': 'nijeme', 'nega': 'njega',
-    'nežn': 'nježn', 'nezi': 'njezi', 'obes': 'objes',
+    'nežn': 'nježn', 'nezi': 'njezi','nisa': 'nijesa',
+    'nisi': 'nijesi','nism': 'nijesm','nist': 'nijest',
+    'nisu': 'nijesu', 'obes': 'objes',
     'ocen': 'ocjen', 'odel': 'odijel', 'odse': 'odsje',
     'onde': 'ondje', 'oset': 'osjet', 'ovde': 'ovdje',
     'over': 'ovjer', 'pesm': 'pjesm', 'pena': 'pjena',
@@ -323,8 +326,7 @@ STEM_FRAZE = {
 'Savet za stran investitor': 'Savjet za stran investitor',
 'Svetsk zdravstven organizacij': 'Svjetsk zdravstven organizacij',
 'Svetsk trgovinsk organizacij': 'Svjetsk trgovinsk organizacij',
-'Svetsk bank': 'Svjetsk bank',
-
+'Svetsk bank': 'Svjetsk bank'
 
 }
 
@@ -564,7 +566,7 @@ CIR_U_LAT_REGEX = re.compile('|'.join(re.escape(k) for k in sorted(CIR_U_LAT_MAP
 LAT_U_CIR_REGEX = re.compile('|'.join(re.escape(k) for k in sorted(LAT_U_CIR_MAPA.keys(), key=len, reverse=True)))
 CIR_DETEKCIJA = re.compile(r'[Ѐ-ӿ]')
 E_DETEKCIJA = re.compile(r'[eEеЕ]')
-FRAZE_OKIDACI = ('savet', 'bel', 'deda', 'snešk', 'snesk', 'mlečn', 'mlecn', 'već', 'vec', 'svetsk')
+FRAZE_OKIDACI = ('savet', 'bel', 'deda', 'snešk', 'snesk', 'mlečn', 'mlecn', 'već', 'vec', 'svetsk',)
 
 def _ima_cir(s):
     return bool(CIR_DETEKCIJA.search(s))
@@ -578,17 +580,33 @@ def latinica_u_cirilicu(tekst):
 RIJECI_BEZ_E_PREFIKSI = tuple(
     _BEZ_E_OSNOVE + tuple(latinica_u_cirilicu(x) for x in _BEZ_E_OSNOVE)
 )
-_ZASTICENI_PAROVI_OSNOVA = {
-    'zvezd': ('crven',),
-}
+_ZASTICENI_PAROVI_OSNOVA = (
+    ('crven', 'zvezd'),
+    ('svet', 'kompjuter'),
+    ('železnic', 'srbij'),
+)
 
-ZASTICENI_PAROVI = {}
-for _suf, _prefs in _ZASTICENI_PAROVI_OSNOVA.items():
-    _svi_prefs = tuple(_prefs + tuple(latinica_u_cirilicu(p) for p in _prefs))
-    ZASTICENI_PAROVI[_suf] = _svi_prefs
-    ZASTICENI_PAROVI[latinica_u_cirilicu(_suf)] = _svi_prefs
+ZASTICENI_PRVA = {}
+ZASTICENI_DRUGA = {}
 
-_ZASTICENI_PRVA_SLOVA = frozenset(k[0] for k in ZASTICENI_PAROVI.keys())
+for _p1, _p2 in _ZASTICENI_PAROVI_OSNOVA:
+    for _w1, _w2 in ((_p1, _p2), (latinica_u_cirilicu(_p1), latinica_u_cirilicu(_p2))):
+        ZASTICENI_PRVA.setdefault(_w1, []).append(_w2)
+        ZASTICENI_DRUGA.setdefault(_w2, []).append(_w1)
+
+for _k in ZASTICENI_PRVA:
+    ZASTICENI_PRVA[_k] = tuple(ZASTICENI_PRVA[_k])
+for _k in ZASTICENI_DRUGA:
+    ZASTICENI_DRUGA[_k] = tuple(ZASTICENI_DRUGA[_k])
+
+_ZASTICENI_PRVA_SLOVA = frozenset(
+    [k[0] for k in ZASTICENI_PRVA] + [k[0] for k in ZASTICENI_DRUGA]
+)
+
+_ZASTICENI_PRVA_SLOVA = frozenset(
+    [k[0] for k in ZASTICENI_PRVA] + [k[0] for k in ZASTICENI_DRUGA]
+)
+
 
 
 # --- INDEKSIRANJE I PREKOMPAJLOVANJE ---
@@ -624,7 +642,7 @@ IMENA_IZUZECI_PREFIKSI = (
     'slepč', 'slepc', 'sedić', 'sedic', 'seden', 'sedlar', 'unesk', 'cvetk',
     'penelop', 'meri', 'penezi', 'svetlan', 'cvetan', 'senk', 'nedeljk',
     'delimi', 'delivoj', 'mate', 'rome', 'sretk', 'jelisav',
-    'verić', 'veroljub', 'zvezdan', 'savet', 'zvezdosl', 'mesi', 'vetrani', 'volter'
+    'verić', 'veroljub', 'zvezdan', 'savet', 'zvezdosl', 'mesi', 'vetrani', 'volter', 'zvezdara'
 )
 
 DOZVOLJENI_VELIKO_SET = frozenset({'nemci', 'nemcima', 'nemaca', 'belil', 'verova'})
@@ -848,9 +866,7 @@ def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_e
 
     return prefiks + _formatiraj_rijec(rijec_lat[idx:idx + len(korijen)], zamjena, je_all_caps) + sufiks, False
 
-T_FRAZE = 0.0
-T_SPLIT_RIJECI = 0.0
-T_PETLJA = 0.0
+
 
 def zamijeni_rijeci(tekst, poznata_imena=None):
     global T_FRAZE, T_SPLIT_RIJECI, T_PETLJA
@@ -859,14 +875,14 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
 
     je_all_caps = poznata_imena is not None
 
-    t0 = time.time()
+    #t0 = time.time()
     tekst_fraze = _primijeni_fraze(tekst)
-    t1 = time.time()
+    #t1 = time.time()
     tokeni = RIJECI_REGEX.split(tekst_fraze)
-    t2 = time.time()
+    #t2 = time.time()
 
-    T_FRAZE += t1 - t0
-    T_SPLIT_RIJECI += t2 - t1
+    #T_FRAZE += t1 - t0
+    #T_SPLIT_RIJECI += t2 - t1
 
     kes = RIJEC_KES
     e_det = E_DETEKCIJA.search
@@ -885,16 +901,26 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
                 continue
 
         je_cirilica = bool(cir_det(dio))
-        if i >= 2 and dio[0].lower() in _ZASTICENI_PRVA_SLOVA:
-          dio_low = dio.lower()
-          preskoci_par = False
-          for suf_pref, pref_lista in ZASTICENI_PAROVI.items():
-              if dio_low.startswith(suf_pref):
-                  if tokeni[i - 2].lower().startswith(pref_lista):
-                      preskoci_par = True
-                  break
-          if preskoci_par:
-              continue
+        if dio[0].lower() in _ZASTICENI_PRVA_SLOVA:
+            dio_low = dio.lower()
+            preskoci_par = False
+            if dio[0] != dio[0].lower() and i + 2 < len(tokeni) and not tokeni[i + 1].strip():
+                for p1, p2_lista in ZASTICENI_PRVA.items():
+                    if dio_low.startswith(p1):
+                        if tokeni[i + 2].lower().startswith(p2_lista):
+                            preskoci_par = True
+                        break
+            if not preskoci_par and i >= 2 and not tokeni[i - 1].strip():
+                prethodna = tokeni[i - 2]
+                if prethodna and prethodna[0] != prethodna[0].lower():
+                    for p2, p1_lista in ZASTICENI_DRUGA.items():
+                        if dio_low.startswith(p2):
+                            if prethodna.lower().startswith(p1_lista):
+                                preskoci_par = True
+                            break
+            if preskoci_par:
+                continue
+
 
 
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
@@ -953,7 +979,7 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             kes[dio] = izlaz
 
         tokeni[i] = izlaz
-    T_PETLJA += time.time() - t2
+    #T_PETLJA += time.time() - t2
     return "".join(tokeni)
 # --- OBRADA TEKSTA PISANOG VELIKIM SLOVIMA (NASLOVI I ALL CAPS PASUSI) ---
 
@@ -1032,7 +1058,7 @@ def prevedi_cijeli_tekst(tekst):
     T_FRAZE = 0.0
     T_SPLIT_RIJECI = 0.0
     T_PETLJA = 0.0
-    t0 = time.time()
+    #t0 = time.time()
 
     linije = tekst.splitlines(True)
     poznata_imena = None
@@ -1066,8 +1092,9 @@ def prevedi_cijeli_tekst(tekst):
                 isprazni_bafer()
 
     isprazni_bafer()
-    mjerenje = f"[Fraze: {T_FRAZE:.2f}s | SplitR: {T_SPLIT_RIJECI:.2f}s | Petlja: {T_PETLJA:.2f}s | UKUPNO: {time.time() - t0:.2f}s]\n\n"
-    return mjerenje + "".join(rezultat)
+    #mjerenje = f"[Fraze: {T_FRAZE:.2f}s | SplitR: {T_SPLIT_RIJECI:.2f}s | Petlja: {T_PETLJA:.2f}s | UKUPNO: {time.time() - t0:.2f}s]\n\n"
+    #return mjerenje + "".join(rezultat)
+    return  "".join(rezultat)
 
 if IMA_OS:
     def a_datoteku(ulaz, izlaz):
