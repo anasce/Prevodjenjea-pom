@@ -11,7 +11,13 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeppp',
+_BEZ_E_OSNOVE = (
+    'nisu',
+    'sutr'
+)
+
+
+EXACT = {'anae': 'anaeeeeeeeb',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -323,11 +329,6 @@ STEM_FRAZE = {
 }
 
 
-NE_IJEKAVIZIRAJ_FRAZE = [
-    r'crven\w*\s+zvezd\w*',
-    r'црвен\w*\s+звезд\w*',
-]
-
 
 
 
@@ -573,6 +574,14 @@ def cirilica_u_latinicu(tekst):
 
 def latinica_u_cirilicu(tekst):
     return LAT_U_CIR_REGEX.sub(lambda m: LAT_U_CIR_MAPA[m.group(0)], tekst)
+
+RIJECI_BEZ_E_PREFIKSI = tuple(
+    _BEZ_E_OSNOVE + tuple(latinica_u_cirilicu(x) for x in _BEZ_E_OSNOVE)
+)
+ZASTICENI_PAROVI = {
+    'zvezd': ('crven',),
+}
+
 
 # --- INDEKSIRANJE I PREKOMPAJLOVANJE ---
 BRZI_KONTEKST = {
@@ -878,19 +887,35 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             continue
 
         if not e_det(dio):
-            r_low_raw = dio.lower()
-            if r_low_raw not in ('nisu', 'нису') and not r_low_raw.startswith(('sutra', 'сутра')):
+            if not dio.lower().startswith(RIJECI_BEZ_E_PREFIKSI):
                 continue
 
         je_cirilica = bool(cir_det(dio))
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
         r_low = rijec_lat.lower()
 
-        if r_low.startswith('zvezd') and i >= 2:
-            prethodna = tokeni[i - 2]
-            prethodna_low = (cirilica_u_latinicu(prethodna) if cir_det(prethodna) else prethodna).lower()
-            if prethodna_low.startswith('crven'):
+        if i >= 2:
+            preskoci_par = False
+            for suf_pref, pref_lista in ZASTICENI_PAROVI.items():
+                if r_low.startswith(suf_pref):
+                    prethodna = tokeni[i - 2]
+                    prethodna_low = (cirilica_u_latinicu(prethodna) if cir_det(prethodna) else prethodna).lower()
+                    if prethodna_low.startswith(pref_lista):
+                        preskoci_par = True
+                    break
+            if preskoci_par:
                 continue
+
+
+        if not je_all_caps and rijec_lat == r_low and r_low in EXACT:
+            zam = EXACT[r_low]
+            izlaz = latinica_u_cirilicu(zam) if je_cirilica else zam
+            if len(kes) < MAX_KES_VELICINA:
+                kes[dio] = izlaz
+            tokeni[i] = izlaz
+            continue
+
+
 
         nadjeni_korijen = (None, -1)
         if r_low in EXACT or r_low in STEMS or r_low in BRZI_KONTEKST:
@@ -910,7 +935,7 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         if je_all_caps:
             if _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
                 continue
-        else:
+        elif rijec_lat[0].isupper():
             preskoci, je_dvosmisleno_ime, preskoci_exact_i_stems = _provjeri_ime_obicni_tekst(
                 rijec_lat, r_low, tokeni, i
             )
@@ -928,14 +953,10 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         else:
             izlaz = latinica_u_cirilicu(tekst_ijekavski) if je_cirilica else tekst_ijekavski
 
-
-
-
         if not je_all_caps and not je_kontekstna and not je_dvosmisleno_ime and len(kes) < MAX_KES_VELICINA:
             kes[dio] = izlaz
 
         tokeni[i] = izlaz
-
     T_PETLJA += time.time() - t2
     return "".join(tokeni)
 # --- OBRADA TEKSTA PISANOG VELIKIM SLOVIMA (NASLOVI I ALL CAPS PASUSI) ---
@@ -1000,8 +1021,8 @@ def _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
         return True
     return False
 
-_FRAZE_OKIDACI_ZASTITA = ('crven',  'црвен')
-_TOKEN_VRATI_REGEX = re.compile(r'zzztoken(\d+)zzz')
+
+
 
 
 
