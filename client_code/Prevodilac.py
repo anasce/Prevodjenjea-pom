@@ -1091,7 +1091,7 @@ def probudi_server():
 def ijekavizuj_tekst(tekst):
     try:
         return prevedi_cijeli_tekst(tekst)
-    except Exception as e:
-        return f"[GREŠKA: {type(e).__name__}: {e}]\n\n" + tekst
+    except Exception:
+        return tekst
 
            
