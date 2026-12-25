@@ -1,6 +1,7 @@
 # E2I PREVODILAC 
 #https://gorgeous-small-dog.anvil.app
 import re
+import time
 
 try:
 
@@ -10,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeeeeeeeb',
+EXACT = {'anae': 'anaana',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -320,7 +321,7 @@ STEM_FRAZE = {
 
 
 }
-SLOVA_LAT_CIR = r'a-zA-ZčćžšđČĆŽŠĐŚśа-яА-ЯђјљњћџЂЈЉЊЋЏ'
+
 
 NE_IJEKAVIZIRAJ_FRAZE = [
     r'crven\w*\s+zvezd\w*',
@@ -665,21 +666,37 @@ def _je_pocetak_recenice(tokeni, indeks):
         return False
     return True
 
+def _je_sve_veliko(s):
+    return bool(s) and s == s.upper() and s != s.lower()
+
+def _je_sve_malo(s):
+    return bool(s) and s == s.lower() and s != s.upper()
+
+def _je_prvo_veliko(s):
+    if not s:
+        return False
+    return (
+        s[0] == s[0].upper()
+        and s[0] != s[0].lower()
+        and (len(s) == 1 or s[1:] == s[1:].lower())
+    )
+
 def _sacuvaj_velika_slova(izv, zam):
     if not izv or not zam:
         return zam
-    if izv.isupper():
+    if _je_sve_veliko(izv):
         return zam.upper()
-    if izv.islower():
+    if _je_sve_malo(izv):
         return zam.lower()
-    if izv.istitle():
-        return zam.capitalize()
-    last_upper = izv[-1].isupper()
+    if _je_prvo_veliko(izv):
+        return zam[0].upper() + zam[1:].lower()
+    last_upper = _je_sve_veliko(izv[-1])
     len_izv = len(izv)
     return "".join(
-        c.upper() if (izv[i].isupper() if i < len_izv else last_upper) else c.lower()
+        c.upper() if (_je_sve_veliko(izv[i]) if i < len_izv else last_upper) else c.lower()
         for i, c in enumerate(zam)
     )
+
 
 def _zamijeni_frazu_match(match, ekavski_words, ijekavski_words):
     izv = match.group(0)
@@ -774,7 +791,7 @@ def _rijesi_kontekstnu_rijec(rijec_lat, r_low, tokeni, indeks, formatiraj):
 
 
 
-STEM_DUZINE = tuple(sorted({len(k) for k in STEMS.keys()}, reverse=True))
+
 
 _STEMS_REGEX = None
 
@@ -837,8 +854,6 @@ def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_e
     return _zamijeni_po_korijenu(rijec_lat, r_low, formatiraj), False
 
 
-
-RIJECI_BEZ_E = frozenset({'nisu', 'sutra'})
 
 T_FRAZE = 0.0
 T_SPLIT_RIJECI = 0.0
@@ -930,10 +945,14 @@ NIJE_PREZIME_IZUZECI = {
 }
 
 def _je_all_caps_blok(blok):
-    """Provjerava da li je cijeli pasus/blok pisan velikim slovima."""
-   
-    cisto = blok.strip()
-    return bool(cisto) and any(c.isalpha() for c in cisto) and cisto.isupper()
+    """Provjerava da li je cijeli pasus/blok pisan velikim slovima bez ijednog malog slova."""
+    ima_slovo = False
+    for c in blok:
+        if c != c.upper():
+            return False
+        if c != c.lower():
+            ima_slovo = True
+    return ima_slovo
 
 def _izvuci_imena_i_prezimena(pasusi):
     """Iz prvih 50 običnih pasusa izvlači vlastita imena i prezimena pisana velikim početnim slovom."""
@@ -949,12 +968,13 @@ def _izvuci_imena_i_prezimena(pasusi):
         for i, dio in enumerate(tokeni):
             if i % 2 == 1 and dio:
                 rijec_lat = cirilica_u_latinicu(dio) if _ima_cir(dio) else dio
-                if rijec_lat[0].isupper() and not rijec_lat.isupper():
+                if _je_prvo_veliko(rijec_lat):
                     if not _je_pocetak_recenice(tokeni, i):
                         r_low = rijec_lat.lower()
                         if not DOZVOLJENI_VELIKO_REGEX.match(r_low):
                             pronadjena.add(r_low)
     return pronadjena
+
 
 
 def _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
@@ -999,12 +1019,12 @@ def _vrati_zasticeno(tekst, zasticeno):
         return tekst
     return _TOKEN_VRATI_REGEX.sub(lambda m: zasticeno[int(m.group(1))], tekst)
 
-import time
+
 def prevedi_cijeli_tekst(tekst):
     if not tekst:
         return tekst
     t0 = time.time()
-    pasusi = re.split(r'(\n+)', tekst)
+    pasusi = tekst.splitlines(True)
     t_split = time.time() - t0
     t_zastita = 0.0
     t_prevod = 0.0
@@ -1012,9 +1032,10 @@ def prevedi_cijeli_tekst(tekst):
     rezultat = []
 
     for p in pasusi:
-        if not p or p.startswith('\n'):
+        if not p.strip():
             rezultat.append(p)
             continue
+
 
         ta = time.time()
         p_zasticen, zasticeno = _zastiti_fraze(p)
