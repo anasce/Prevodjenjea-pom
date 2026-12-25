@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeeeeeeeb',
+EXACT = {'anae': 'anaessss',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -581,7 +581,7 @@ def _ima_e(s):
 
 
 
-_CIR_U_LAT_TRANS = str.maketrans({
+_CIR_U_LAT_MAPA = {
     'Љ': 'Lj', 'Њ': 'Nj', 'Џ': 'Dž', 'љ': 'lj', 'њ': 'nj', 'џ': 'dž',
     'А': 'A', 'а': 'a', 'Б': 'B', 'б': 'b', 'В': 'V', 'в': 'v', 'Г': 'G', 'г': 'g',
     'Д': 'D', 'д': 'd', 'Ђ': 'Đ', 'ђ': 'đ', 'Е': 'E', 'е': 'e', 'Ж': 'Ž', 'ж': 'ž',
@@ -590,28 +590,30 @@ _CIR_U_LAT_TRANS = str.maketrans({
     'П': 'P', 'п': 'p', 'Р': 'R', 'р': 'r', 'С': 'S', 'с': 's', 'Т': 'T', 'т': 't',
     'Ћ': 'Ć', 'ћ': 'ć', 'У': 'U', 'у': 'u', 'Ф': 'F', 'ф': 'f', 'Х': 'H', 'х': 'h',
     'Ц': 'C', 'ц': 'c', 'Ч': 'Č', 'ч': 'č', 'Ш': 'Š', 'ш': 'š'
-})
+}
 
-_LAT_U_CIR_JEDNOSLOVNA = str.maketrans({
+_LAT_U_CIR_MAPA = {
     'A': 'А', 'a': 'а', 'B': 'Б', 'b': 'б', 'V': 'В', 'v': 'в', 'G': 'Г', 'g': 'г',
     'D': 'Д', 'd': 'д', 'Đ': 'Ђ', 'đ': 'ђ', 'E': 'Е', 'e': 'е', 'Ž': 'Ж', 'ž': 'ж',
     'Z': 'З', 'z': 'з', 'I': 'И', 'i': 'и', 'J': 'Ј', 'j': 'ј', 'K': 'К', 'k': 'к',
     'L': 'Л', 'l': 'л', 'M': 'М', 'm': 'м', 'N': 'Н', 'n': 'н', 'O': 'О', 'o': 'о',
     'P': 'П', 'p': 'п', 'R': 'Р', 'r': 'р', 'S': 'С', 's': 'с', 'T': 'Т', 't': 'т',
     'Ć': 'Ћ', 'ć': 'ћ', 'U': 'У', 'u': 'у', 'F': 'Ф', 'f': 'ф', 'H': 'Х', 'h': 'х',
-    'C': 'Ц', 'c': 'ц', 'Č': 'Ч', 'č': 'ч', 'Š': 'Ш', 'š': 'ш'
-})
+    'C': 'Ц', 'c': 'ц', 'Č': 'Ч', 'č': 'ч', 'Š': 'Ш', 'ш': 'ш'
+}
 
 def cirilica_u_latinicu(tekst):
     if 'С́' in tekst or 'с́' in tekst:
         tekst = tekst.replace('С́', 'Ś').replace('с́', 'ś')
-    return tekst.translate(_CIR_U_LAT_TRANS)
+    m = _CIR_U_LAT_MAPA
+    return "".join(m.get(c, c) for c in tekst)
 
 def latinica_u_cirilicu(tekst):
     for dvoslov, cir in (('lj', 'љ'), ('nj', 'њ'), ('dž', 'џ'), ('Lj', 'Љ'), ('Nj', 'Њ'), ('Dž', 'Џ'), ('LJ', 'Љ'), ('NJ', 'Њ'), ('DŽ', 'Џ'), ('Ś', 'С́'), ('ś', 'с́')):
         if dvoslov in tekst:
             tekst = tekst.replace(dvoslov, cir)
-    return tekst.translate(_LAT_U_CIR_JEDNOSLOVNA)
+    m = _LAT_U_CIR_MAPA
+    return "".join(m.get(c, c) for c in tekst)
 
 
 # --- INDEKSIRANJE I PREKOMPAJLOVANJE ---
