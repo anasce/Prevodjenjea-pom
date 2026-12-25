@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeggg',
+EXACT = {'anae': 'anaeppp',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -923,7 +923,13 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             rijec_lat, r_low, tokeni, i, je_all_caps, preskoci_exact_i_stems, nadjeni_korijen
         )
 
-        izlaz = latinica_u_cirilicu(tekst_ijekavski) if je_cirilica else tekst_ijekavski
+        if tekst_ijekavski == rijec_lat:
+            izlaz = dio
+        else:
+            izlaz = latinica_u_cirilicu(tekst_ijekavski) if je_cirilica else tekst_ijekavski
+
+
+
 
         if not je_all_caps and not je_kontekstna and not je_dvosmisleno_ime and len(kes) < MAX_KES_VELICINA:
             kes[dio] = izlaz
@@ -948,10 +954,14 @@ _MALA_SLOVA = frozenset("abcdefghijklmnopqrstuvwxyzčćžšđśабвгдђеж�
 _VELIKA_SLOVA = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZČĆŽŠĐŚАБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ")
 
 def _je_all_caps_blok(blok):
+    if ('а' in blok or 'е' in blok or 'и' in blok or 'о' in blok or
+            'a' in blok or 'e' in blok or 'i' in blok or 'o' in blok):
+        return False
     znakovi = set(blok)
     if znakovi & _MALA_SLOVA:
         return False
     return bool(znakovi & _VELIKA_SLOVA)
+
 
 def _izvuci_imena_i_prezimena(pasusi):
     pronadjena = set()
@@ -1035,7 +1045,7 @@ def prevedi_cijeli_tekst(tekst):
         else:
             obicni_bafer.append(linija)
             bafer_duzina[0] += len(linija)
-            if bafer_duzina[0] >= 50000:
+            if bafer_duzina[0] >= 150000:
                 isprazni_bafer()
 
     isprazni_bafer()
