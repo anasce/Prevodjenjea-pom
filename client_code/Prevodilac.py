@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaemmm',
+EXACT = {'anae': 'anaeааа',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -858,21 +858,47 @@ def _zamijeni_po_korijenu(rijec_lat, r_low, formatiraj):
 
 
 
+def _formatiraj_rijec(izv, cilj, je_all_caps):
+    return cilj.upper() if je_all_caps else _sacuvaj_velika_slova(izv, cilj)
+
 def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_exact_i_stems):
     """Vraća (prevedena_latinica, je_kontekstna)."""
-    def formatiraj(izv, cilj):
-        return cilj.upper() if je_all_caps else _sacuvaj_velika_slova(izv, cilj)
-
-    if not preskoci_exact_i_stems and r_low in EXACT:
-        return formatiraj(rijec_lat, EXACT[r_low]), False
-    if not preskoci_exact_i_stems and r_low in STEMS:
-        return formatiraj(rijec_lat, STEMS[r_low]), False
+    if not preskoci_exact_i_stems:
+        if r_low in EXACT:
+            return _formatiraj_rijec(rijec_lat, EXACT[r_low], je_all_caps), False
+        if r_low in STEMS:
+            return _formatiraj_rijec(rijec_lat, STEMS[r_low], je_all_caps), False
     if r_low in BRZI_KONTEKST:
-        return _rijesi_kontekstnu_rijec(rijec_lat, r_low, tokeni, indeks, formatiraj), True
+        kljucevi1, grupa1, grupa2 = BRZI_KONTEKST[r_low]
+        prozor = _izvuci_kontekst_prozor(tokeni, indeks)
+        ima_kontekst_1 = any(w.startswith(k) for w in prozor for k in kljucevi1)
+        baza = grupa1 if ima_kontekst_1 else grupa2
+        return _formatiraj_rijec(rijec_lat, baza.get(r_low, r_low), je_all_caps), True
     if r_low.endswith("eo") and len(r_low) > 3 and r_low not in EO_IZUZECI:
-        return _zamijeni_eo_zavrsetak(rijec_lat, formatiraj), False
-    return _zamijeni_po_korijenu(rijec_lat, r_low, formatiraj), False
+        osnova = rijec_lat[:-2]
+        korijen, idx = _nadji_korijen(osnova.lower())
+        if korijen is not None:
+            osnova = (
+                osnova[:idx]
+                + _formatiraj_rijec(osnova[idx:idx + len(korijen)], STEMS[korijen], je_all_caps)
+                + osnova[idx + len(korijen):]
+            )
+        return osnova + _formatiraj_rijec(rijec_lat[-2:], "io", je_all_caps), False
 
+    korijen, idx = _nadji_korijen(r_low)
+    if korijen is None:
+        return rijec_lat, False
+
+    prefiks = rijec_lat[:idx]
+    sufiks = rijec_lat[idx + len(korijen):]
+    zamjena = STEMS[korijen]
+
+    if korijen.endswith("e") and zamjena.endswith("e") and sufiks.lower().startswith("o"):
+        baza = zamjena[:-3] if zamjena.endswith("ije") else (zamjena[:-2] if zamjena.endswith("je") else zamjena)
+        sufiks = _formatiraj_rijec(sufiks[:1], "io", je_all_caps) + sufiks[1:]
+        return prefiks + _formatiraj_rijec(rijec_lat[idx:idx + len(korijen)], baza, je_all_caps) + sufiks, False
+
+    return prefiks + _formatiraj_rijec(rijec_lat[idx:idx + len(korijen)], zamjena, je_all_caps) + sufiks, False
 
 
 T_FRAZE = 0.0
@@ -896,33 +922,38 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
     T_SPLIT_RIJECI += t2 - t1
 
     rezultat = []
+    kes = RIJEC_KES
+    cir_set = CIR_SET
+    e_set = E_SLOVA_SET
 
     for i, dio in enumerate(tokeni):
+        if i % 2 == 0:
+            if dio:
+                rezultat.append(dio)
+            continue
         if not dio:
             continue
-        if i % 2 == 0:
-            rezultat.append(dio)
+        if not je_all_caps and dio in kes:
+            rezultat.append(kes[dio])
             continue
-        if not je_all_caps and dio in RIJEC_KES:
-            rezultat.append(RIJEC_KES[dio])
-            continue
-        if not _ima_e(dio):
+
+        znakovi = set(dio)
+        if not (znakovi & e_set):
             r_low_raw = dio.lower()
             if r_low_raw not in ('nisu', 'нису') and not r_low_raw.startswith(('sutra', 'сутра')):
                 rezultat.append(dio)
                 continue
 
-
-        je_cirilica = _ima_cir(dio)
+        je_cirilica = bool(znakovi & cir_set)
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
         r_low = rijec_lat.lower()
+
         if r_low.startswith('zvezd') and i >= 2:
             prethodna = tokeni[i - 2]
             prethodna_low = (cirilica_u_latinicu(prethodna) if _ima_cir(prethodna) else prethodna).lower()
             if prethodna_low.startswith('crven'):
                 rezultat.append(dio)
                 continue
-
 
         je_dvosmisleno_ime = False
         preskoci_exact_i_stems = False
@@ -936,29 +967,24 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
                 rijec_lat, r_low, tokeni, i
             )
             if preskoci:
-                if not je_dvosmisleno_ime and len(RIJEC_KES) < MAX_KES_VELICINA:
-                    RIJEC_KES[dio] = dio
+                if not je_dvosmisleno_ime and len(kes) < MAX_KES_VELICINA:
+                    kes[dio] = dio
                 rezultat.append(dio)
                 continue
-
 
         tekst_ijekavski, je_kontekstna = _prevedi_lat_rijec(
             rijec_lat, r_low, tokeni, i, je_all_caps, preskoci_exact_i_stems
         )
 
-        if je_cirilica:
-            izlaz = latinica_u_cirilicu(tekst_ijekavski)
-        else:
-            izlaz = tekst_ijekavski
+        izlaz = latinica_u_cirilicu(tekst_ijekavski) if je_cirilica else tekst_ijekavski
 
-        if not je_all_caps and not je_kontekstna and not je_dvosmisleno_ime and len(RIJEC_KES) < MAX_KES_VELICINA:
-            RIJEC_KES[dio] = izlaz
+        if not je_all_caps and not je_kontekstna and not je_dvosmisleno_ime and len(kes) < MAX_KES_VELICINA:
+            kes[dio] = izlaz
 
         rezultat.append(izlaz)
 
     T_PETLJA += time.time() - t2
     return "".join(rezultat)
-
 # --- OBRADA TEKSTA PISANOG VELIKIM SLOVIMA (NASLOVI I ALL CAPS PASUSI) ---
 
 PREZIMENA_SUFIKSI_REGEX = re.compile(
