@@ -17,7 +17,7 @@ _BEZ_E_OSNOVE = (
 )
 
 
-EXACT = {'anae': 'anaeeeeeeeb',
+EXACT = {'anae': 'anaerrr',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -588,11 +588,13 @@ for _suf, _prefs in _ZASTICENI_PAROVI_OSNOVA.items():
     ZASTICENI_PAROVI[_suf] = _svi_prefs
     ZASTICENI_PAROVI[latinica_u_cirilicu(_suf)] = _svi_prefs
 
+_ZASTICENI_PRVA_SLOVA = frozenset(k[0] for k in ZASTICENI_PAROVI.keys())
+
 
 # --- INDEKSIRANJE I PREKOMPAJLOVANJE ---
 BRZI_KONTEKST = {
     rjec.lower(): (
-        m['kljucevi1'],
+        tuple(k.lower() for k in m['kljucevi1']),
         {k.lower(): v.lower() for k, v in m['mape_grupa1'].items()},
         {k.lower(): v.lower() for k, v in m['mape_grupa2'].items()}
     )
@@ -759,31 +761,20 @@ def _provjeri_ime_obicni_tekst(rijec_lat, r_low, tokeni, indeks):
 
 
 def _izvuci_kontekst_prozor(tokeni, indeks):
-    """Vraća listu od najviše 4 riječi lijevo i 4 riječi desno unutar rečenice."""
+    start = indeks - 12 if indeks > 12 else 1
+    end = indeks + 13
+    if end > len(tokeni):
+        end = len(tokeni)
     prozor = []
-    num_tokeni = len(tokeni)
-
-    for j in range(indeks - 2, -1, -2):
-        if j + 1 < num_tokeni and any(c in GRANICNICI_KONTEKSTA for c in tokeni[j + 1]):
-            break
+    cir_det = CIR_DETEKCIJA.search
+    for j in range(start, end, 2):
+        if j == indeks:
+            continue
         tok = tokeni[j]
         if tok:
-            prozor.append((cirilica_u_latinicu(tok) if CIR_DETEKCIJA.search(tok) else tok).lower())
-            if len(prozor) == 4:
-                break
-
-    desno_count = 0
-    for j in range(indeks + 2, num_tokeni, 2):
-        if any(c in GRANICNICI_KONTEKSTA for c in tokeni[j - 1]):
-            break
-        tok = tokeni[j]
-        if tok:
-            prozor.append((cirilica_u_latinicu(tok) if CIR_DETEKCIJA.search(tok) else tok).lower())
-            desno_count += 1
-            if desno_count == 4:
-                break
-
+            prozor.append((cirilica_u_latinicu(tok) if cir_det(tok) else tok).lower())
     return prozor
+
 
 
 
@@ -889,16 +880,17 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
                 continue
 
         je_cirilica = bool(cir_det(dio))
-        if i >= 2:
-            dio_low = dio.lower()
-            preskoci_par = False
-            for suf_pref, pref_lista in ZASTICENI_PAROVI.items():
-                if dio_low.startswith(suf_pref):
-                    if tokeni[i - 2].lower().startswith(pref_lista):
-                        preskoci_par = True
-                    break
-            if preskoci_par:
-                continue
+        if i >= 2 and dio[0].lower() in _ZASTICENI_PRVA_SLOVA:
+          dio_low = dio.lower()
+          preskoci_par = False
+          for suf_pref, pref_lista in ZASTICENI_PAROVI.items():
+              if dio_low.startswith(suf_pref):
+                  if tokeni[i - 2].lower().startswith(pref_lista):
+                      preskoci_par = True
+                  break
+          if preskoci_par:
+              continue
+
 
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
         r_low = rijec_lat.lower()
