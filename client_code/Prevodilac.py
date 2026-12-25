@@ -17,7 +17,7 @@ _BEZ_E_OSNOVE = (
 )
 
 
-EXACT = {'anae': 'anaerrr',
+EXACT = {'anae': 'anaeaaa',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -592,14 +592,14 @@ _ZASTICENI_PRVA_SLOVA = frozenset(k[0] for k in ZASTICENI_PAROVI.keys())
 
 
 # --- INDEKSIRANJE I PREKOMPAJLOVANJE ---
-BRZI_KONTEKST = {
-    rjec.lower(): (
-        tuple(k.lower() for k in m['kljucevi1']),
-        {k.lower(): v.lower() for k, v in m['mape_grupa1'].items()},
-        {k.lower(): v.lower() for k, v in m['mape_grupa2'].items()}
-    )
-    for m in KONTEKST_MAPE for rjec in m['ekavski']
-}
+BRZI_KONTEKST = {}
+for m in KONTEKST_MAPE:
+    kljucevi_tup = tuple([k.lower() for k in m['kljucevi1']])
+    g1 = {k.lower(): v.lower() for k, v in m['mape_grupa1'].items()}
+    g2 = {k.lower(): v.lower() for k, v in m['mape_grupa2'].items()}
+    for rjec in m['ekavski']:
+        BRZI_KONTEKST[rjec.lower()] = (kljucevi_tup, g1, g2)
+
 
 
 
