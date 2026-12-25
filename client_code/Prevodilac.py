@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaessss',
+EXACT = {'anae': 'anaebbb',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -978,6 +978,19 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
 
         je_dvosmisleno_ime = False
         preskoci_exact_i_stems = False
+
+        # Brzi izlaz: ako riječ uopšte nema kandidata za zamjenu, ne provjeravaj ni imena ni regexe!
+        if (
+            r_low not in EXACT
+            and r_low not in STEMS
+            and r_low not in BRZI_KONTEKST
+            and not (r_low.endswith("eo") and len(r_low) > 3)
+            and _nadji_korijen(r_low)[0] is None
+        ):
+            if not je_all_caps and len(kes) < MAX_KES_VELICINA:
+                kes[dio] = dio
+            rezultat.append(dio)
+            continue
 
         if je_all_caps:
             if _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
