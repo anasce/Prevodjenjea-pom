@@ -17,9 +17,7 @@ class Form1(Form1Template):
     self.text_area_1.auto_expand = False
     self.text_area_2.auto_expand = False
 
-    self.akcije_red = GridPanel()
     self.akcije_panel = FlowPanel(align="left", spacing="small")
-    self.desni_akcije_panel = FlowPanel(align="right")
 
     self.copy_btn = Button(
       text="",
@@ -37,15 +35,16 @@ class Form1(Form1Template):
     )
     self.download_btn.set_event_handler("click", self.preuzmi_txt)
 
-    self.upload_loader = FileLoader(
+    self.upload_btn = Button(
       text="",
       icon="fa:upload",
+      tooltip="Učitaj .txt fajl"
+    )
+    self.upload_btn.set_event_handler("click", self.otvori_upload)
+
+    self.upload_loader = FileLoader(
       file_types=".txt",
-      tooltip="Učitaj .txt fajl",
-      show_state=False,
-      role="default",
-      spacing_above="none",
-      spacing_below="none"
+      visible=False
     )
     self.upload_loader.set_event_handler("change", self.ucitaj_txt)
 
@@ -67,15 +66,13 @@ class Form1(Form1Template):
 
     self.akcije_panel.add_component(self.copy_btn)
     self.akcije_panel.add_component(self.download_btn)
-    self.akcije_panel.add_component(self.upload_loader)
+    self.akcije_panel.add_component(self.upload_btn)
     self.akcije_panel.add_component(self.broji_btn)
+    self.akcije_panel.add_component(self.clear_btn)
     self.akcije_panel.add_component(self.brojac_label)
+    self.akcije_panel.add_component(self.upload_loader)
 
-    self.desni_akcije_panel.add_component(self.clear_btn)
-
-    self.akcije_red.add_component(self.akcije_panel, row="A", col_xs=0, width_xs=9)
-    self.akcije_red.add_component(self.desni_akcije_panel, row="A", col_xs=9, width_xs=3)
-    self.column_panel_1.add_component(self.akcije_red)
+    self.column_panel_1.add_component(self.akcije_panel)
 
     self.donji_razmak = Spacer(height=55)
     self.column_panel_1.add_component(self.donji_razmak)
@@ -98,6 +95,9 @@ class Form1(Form1Template):
 
   def otvori_buymeacoffee(self, **event_args):
     anvil.js.window.open("https://patreon.com", "_blank")
+
+  def otvori_upload(self, **event_args):
+    self.upload_loader.open_file_selector()
 
   def ucitaj_txt(self, file, **event_args):
     if not file:
@@ -169,11 +169,6 @@ anvil.js.window.eval("""
       overflow-y: auto !important;
       max-height: 260px;
     }
-    .anvil-file-loader label.btn {
-      padding: 6px 12px !important;
-      margin: 0 !important;
-      line-height: 1.42857143 !important;
-    }
     #praznicni-prostor {
       position: fixed;
       top: 0;
@@ -239,3 +234,4 @@ anvil.js.window.eval("""
   });
 })();
 """)
+
