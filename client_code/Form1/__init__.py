@@ -2,9 +2,9 @@ import random
 from ._anvil_designer import Form1Template
 from anvil import *
 import anvil.server
+import anvil.media
 import anvil.js
 from .. import Prevodilac
-
 
 class Form1(Form1Template):
   def __init__(self, **properties):
@@ -29,12 +29,21 @@ class Form1(Form1Template):
     )
     self.copy_btn.set_event_handler("click", self.kopiraj_tekst)
 
-    self.clear_btn = Button(
+    self.download_btn = Button(
       text="",
-      icon="fa:trash",
-      tooltip="Obriši sve"
+      icon="fa:download",
+      tooltip="Preuzmi prevedeni .txt fajl"
     )
-    self.clear_btn.set_event_handler("click", self.obrisi_tekst)
+    self.download_btn.set_event_handler("click", self.preuzmi_txt)
+
+    self.upload_loader = FileLoader(
+      text="",
+      icon="fa:upload",
+      file_types=".txt",
+      tooltip="Učitaj .txt fajl",
+      show_state=False
+    )
+    self.upload_loader.set_event_handler("change", self.ucitaj_txt)
 
     self.broji_btn = Button(
       text="",
@@ -43,16 +52,25 @@ class Form1(Form1Template):
     )
     self.broji_btn.set_event_handler("click", self.izbroj_na_klik)
 
+    self.clear_btn = Button(
+      text="",
+      icon="fa:trash",
+      tooltip="Obriši sve"
+    )
+    self.clear_btn.set_event_handler("click", self.obrisi_tekst)
+
     self.brojac_label = Label(text="", foreground="#666666", visible=False)
 
     self.akcije_panel.add_component(self.copy_btn)
+    self.akcije_panel.add_component(self.download_btn)
+    self.akcije_panel.add_component(self.upload_loader)
     self.akcije_panel.add_component(self.broji_btn)
     self.akcije_panel.add_component(self.brojac_label)
 
     self.desni_akcije_panel.add_component(self.clear_btn)
 
-    self.akcije_red.add_component(self.akcije_panel, row="A", col_xs=0, width_xs=8)
-    self.akcije_red.add_component(self.desni_akcije_panel, row="A", col_xs=8, width_xs=4)
+    self.akcije_red.add_component(self.akcije_panel, row="A", col_xs=0, width_xs=9)
+    self.akcije_red.add_component(self.desni_akcije_panel, row="A", col_xs=9, width_xs=3)
     self.column_panel_1.add_component(self.akcije_red)
 
     self.donji_razmak = Spacer(height=55)
@@ -77,6 +95,26 @@ class Form1(Form1Template):
   def otvori_buymeacoffee(self, **event_args):
     anvil.js.window.open("https://patreon.com", "_blank")
 
+  def ucitaj_txt(self, file, **event_args):
+    if not file:
+      return
+    try:
+      sadrzaj = file.get_bytes().decode("utf-8")
+    except Exception:
+      sadrzaj = file.get_bytes().decode("windows-1250", errors="replace")
+    self.text_area_1.text = sadrzaj
+    self.text_area_2.text = ""
+    self.brojac_label.text = ""
+    self.brojac_label.visible = False
+    Notification(f"Učitan fajl: {file.name}", timeout=2).show()
+
+  def preuzmi_txt(self, **event_args):
+    tekst = self.text_area_2.text or ""
+    if not tekst.strip():
+      return
+    fajl = anvil.BlobMedia("text/plain; charset=utf-8", tekst.encode("utf-8"), name="prevedeno_ijekavica.txt")
+    anvil.media.download(fajl)
+
   def azuriraj_brojac(self, tekst):
     br_karaktera = len(tekst)
     br_slova = sum(1 for c in tekst if c.isalpha())
@@ -99,6 +137,7 @@ class Form1(Form1Template):
     self.text_area_2.text = ""
     self.brojac_label.text = ""
     self.brojac_label.visible = False
+    self.upload_loader.clear()
 
   @handle("button_1", "click")
   def button_1_click(self, **event_args):
@@ -111,7 +150,6 @@ class Form1(Form1Template):
     result = Prevodilac.ijekavizuj_tekst(self.text_area_1.text)
     self.text_area_2.text = result
     self.button_1.enabled = True
-
 
 anvil.js.window.eval("""
 (function() {
