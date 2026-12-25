@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaebbb',
+EXACT = {'anae': 'anaejjj',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -537,52 +537,7 @@ KONTEKST_MAPE = [
 
 CIR_U_LAT_MAPA = {
     'Љ': 'Lj', 'Њ': 'Nj', 'Џ': 'Dž', 'љ': 'lj', 'њ': 'nj', 'џ': 'dž',
-    'А': 'A', 'а': 'a', 'Б': 'B', 'б': 'b', 'В': 'V', 'в': 'v', 'Г': 'G', 'г': 'g',
-    'Д': 'D', 'д': 'd', 'Ђ': 'Đ', 'ђ': 'đ', 'Е': 'E', 'е': 'e', 'Ж': 'Ž', 'ж': 'ž',
-    'З': 'Z', 'з': 'z', 'И': 'I', 'и': 'i', 'Ј': 'J', 'ј': 'j', 'К': 'K', 'к': 'k',
-    'Л': 'L', 'л': 'l', 'М': 'M', 'м': 'm', 'Н': 'N', 'н': 'n', 'О': 'O', 'о': 'o',
-    'П': 'P', 'п': 'p', 'Р': 'R', 'р': 'r', 'С': 'S', 'с': 's', 'Т': 'T', 'т': 't',
-    'Ћ': 'Ć', 'ћ': 'ć', 'У': 'U', 'у': 'u', 'Ф': 'F', 'ф': 'f', 'Х': 'H', 'х': 'h',
-    'Ц': 'C', 'ц': 'c', 'Ч': 'Č', 'ч': 'č', 'Ш': 'Š', 'ш': 'š', 'С́': 'Ś', 'с́': 'ś'
-}
-CIR_U_LAT_REGEX = None
-
-LAT_U_CIR_MAPA = {
-    'lj': 'љ', 'nj': 'њ', 'dž': 'џ', 'Lj': 'Љ', 'Nj': 'Њ', 'Dž': 'Џ', 'LJ': 'Љ', 'NJ': 'Њ', 'DŽ': 'Џ',
-    'A': 'А', 'a': 'а', 'B': 'Б', 'b': 'б', 'V': 'В', 'v': 'в', 'G': 'Г', 'g': 'г', 'D': 'Д', 'd': 'д',
-    'Đ': 'Ђ', 'đ': 'ђ', 'E': 'Е', 'e': 'е', 'Ž': 'Ж', 'ž': 'ж', 'Z': 'З', 'z': 'з', 'I': 'И', 'i': 'и',
-    'J': 'Ј', 'j': 'ј', 'K': 'К', 'k': 'к', 'L': 'Л', 'l': 'л', 'M': 'М', 'm': 'м', 'N': 'Н', 'n': 'н',
-    'O': 'О', 'o': 'о', 'P': 'П', 'p': 'п', 'R': 'Р', 'r': 'р', 'S': 'С', 's': 'с', 'T': 'Т', 't': 'т',
-    'Ć': 'Ћ', 'ć': 'ћ', 'U': 'У', 'u': 'у', 'F': 'Ф', 'f': 'ф', 'H': 'Х', 'h': 'х', 'C': 'Ц', 'c': 'ц',
-    'Č': 'Ч', 'č': 'ч', 'Š': 'Ш', 'š': 'ш', 'Ś': 'С́', 'ś': 'с́'
-}
-LAT_U_CIR_REGEX = None
-
-CIR_DETEKCIJA = re.compile(r'[Ѐ-ӿ]')
-
-
-CIR_SET = frozenset(CIR_U_LAT_MAPA.keys())
-E_SLOVA_SET = frozenset('eEеЕ')
-FRAZE_OKIDACI = ('savet', 'bel', 'deda', 'snešk', 'snesk', 'mlečn', 'mlecn', 'već', 'vec', 'svetsk')
-
-def _ima_cir(s):
-    for c in s:
-        if c in CIR_SET:
-            return True
-    return False
-
-
-
-def _ima_e(s):
-    for c in s:
-        if c in E_SLOVA_SET:
-            return True
-    return False
-
-
-
-_CIR_U_LAT_MAPA = {
-    'Љ': 'Lj', 'Њ': 'Nj', 'Џ': 'Dž', 'љ': 'lj', 'њ': 'nj', 'џ': 'dž',
+    'С́': 'Ś', 'с́': 'ś',
     'А': 'A', 'а': 'a', 'Б': 'B', 'б': 'b', 'В': 'V', 'в': 'v', 'Г': 'G', 'г': 'g',
     'Д': 'D', 'д': 'd', 'Ђ': 'Đ', 'ђ': 'đ', 'Е': 'E', 'е': 'e', 'Ж': 'Ž', 'ж': 'ž',
     'З': 'Z', 'з': 'z', 'И': 'I', 'и': 'i', 'Ј': 'J', 'ј': 'j', 'К': 'K', 'к': 'k',
@@ -592,7 +547,9 @@ _CIR_U_LAT_MAPA = {
     'Ц': 'C', 'ц': 'c', 'Ч': 'Č', 'ч': 'č', 'Ш': 'Š', 'ш': 'š'
 }
 
-_LAT_U_CIR_MAPA = {
+LAT_U_CIR_MAPA = {
+    'lj': 'љ', 'nj': 'њ', 'dž': 'џ', 'Lj': 'Љ', 'Nj': 'Њ', 'Dž': 'Џ', 'LJ': 'Љ', 'NJ': 'Њ', 'DŽ': 'Џ',
+    'С́': 'С́', 'с́': 'с́', 'Ś': 'С́', 'ś': 'с́',
     'A': 'А', 'a': 'а', 'B': 'Б', 'b': 'б', 'V': 'В', 'v': 'в', 'G': 'Г', 'g': 'г',
     'D': 'Д', 'd': 'д', 'Đ': 'Ђ', 'đ': 'ђ', 'E': 'Е', 'e': 'е', 'Ž': 'Ж', 'ž': 'ж',
     'Z': 'З', 'z': 'з', 'I': 'И', 'i': 'и', 'J': 'Ј', 'j': 'ј', 'K': 'К', 'k': 'к',
@@ -602,19 +559,20 @@ _LAT_U_CIR_MAPA = {
     'C': 'Ц', 'c': 'ц', 'Č': 'Ч', 'č': 'ч', 'Š': 'Ш', 'ш': 'ш'
 }
 
+CIR_U_LAT_REGEX = re.compile('|'.join(re.escape(k) for k in sorted(CIR_U_LAT_MAPA.keys(), key=len, reverse=True)))
+LAT_U_CIR_REGEX = re.compile('|'.join(re.escape(k) for k in sorted(LAT_U_CIR_MAPA.keys(), key=len, reverse=True)))
+CIR_DETEKCIJA = re.compile(r'[Ѐ-ӿ]')
+E_DETEKCIJA = re.compile(r'[eEеЕ]')
+FRAZE_OKIDACI = ('savet', 'bel', 'deda', 'snešk', 'snesk', 'mlečn', 'mlecn', 'već', 'vec', 'svetsk')
+
+def _ima_cir(s):
+    return bool(CIR_DETEKCIJA.search(s))
+
 def cirilica_u_latinicu(tekst):
-    if 'С́' in tekst or 'с́' in tekst:
-        tekst = tekst.replace('С́', 'Ś').replace('с́', 'ś')
-    m = _CIR_U_LAT_MAPA
-    return "".join(m.get(c, c) for c in tekst)
+    return CIR_U_LAT_REGEX.sub(lambda m: CIR_U_LAT_MAPA[m.group(0)], tekst)
 
 def latinica_u_cirilicu(tekst):
-    for dvoslov, cir in (('lj', 'љ'), ('nj', 'њ'), ('dž', 'џ'), ('Lj', 'Љ'), ('Nj', 'Њ'), ('Dž', 'Џ'), ('LJ', 'Љ'), ('NJ', 'Њ'), ('DŽ', 'Џ'), ('Ś', 'С́'), ('ś', 'с́')):
-        if dvoslov in tekst:
-            tekst = tekst.replace(dvoslov, cir)
-    m = _LAT_U_CIR_MAPA
-    return "".join(m.get(c, c) for c in tekst)
-
+    return LAT_U_CIR_REGEX.sub(lambda m: LAT_U_CIR_MAPA[m.group(0)], tekst)
 
 # --- INDEKSIRANJE I PREKOMPAJLOVANJE ---
 BRZI_KONTEKST = {
@@ -815,13 +773,6 @@ def _rijesi_kontekstnu_rijec(rijec_lat, r_low, tokeni, indeks, formatiraj):
 
 
 
-_STEM_4GRAMI_SA_E = frozenset(
-    k[i:i+4]
-    for k in STEMS.keys()
-    for i in range(len(k) - 3)
-    if 'e' in k[i:i+4]
-)
-
 _STEMS_PO_SLOVU = {}
 for _k in sorted(STEMS.keys(), key=len, reverse=True):
     if len(_k) >= 4:
@@ -831,17 +782,9 @@ def _nadji_korijen(tekst_low):
     n = len(tekst_low)
     if n < 4:
         return None, -1
-
-    ima_kandidata = False
+    po_slovu = _STEMS_PO_SLOVU
     for i in range(n - 3):
-        if tekst_low[i:i+4] in _STEM_4GRAMI_SA_E:
-            ima_kandidata = True
-            break
-    if not ima_kandidata:
-        return None, -1
-
-    for i in range(n - 3):
-        kandidati = _STEMS_PO_SLOVU.get(tekst_low[i])
+        kandidati = po_slovu.get(tekst_low[i])
         if kandidati:
             ostatak = tekst_low[i:]
             for k in kandidati:
@@ -849,40 +792,11 @@ def _nadji_korijen(tekst_low):
                     return k, i
     return None, -1
 
-
-def _zamijeni_eo_zavrsetak(rijec_lat, formatiraj):
-    osnova = rijec_lat[:-2]
-    korijen, idx = _nadji_korijen(osnova.lower())
-    if korijen is not None:
-        osnova = (
-            osnova[:idx]
-            + formatiraj(osnova[idx:idx + len(korijen)], STEMS[korijen])
-            + osnova[idx + len(korijen):]
-        )
-    return osnova + formatiraj(rijec_lat[-2:], "io")
-
-def _zamijeni_po_korijenu(rijec_lat, r_low, formatiraj):
-    korijen, idx = _nadji_korijen(r_low)
-    if korijen is None:
-        return rijec_lat
-
-    prefiks = rijec_lat[:idx]
-    sufiks = rijec_lat[idx + len(korijen):]
-    zamjena = STEMS[korijen]
-
-    if korijen.endswith("e") and zamjena.endswith("e") and sufiks.lower().startswith("o"):
-        baza = zamjena[:-3] if zamjena.endswith("ije") else (zamjena[:-2] if zamjena.endswith("je") else zamjena)
-        sufiks = formatiraj(sufiks[:1], "io") + sufiks[1:]
-        return prefiks + formatiraj(rijec_lat[idx:idx + len(korijen)], baza) + sufiks
-
-    return prefiks + formatiraj(rijec_lat[idx:idx + len(korijen)], zamjena) + sufiks
-
-
-
 def _formatiraj_rijec(izv, cilj, je_all_caps):
     return cilj.upper() if je_all_caps else _sacuvaj_velika_slova(izv, cilj)
 
-def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_exact_i_stems):
+
+def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_exact_i_stems, nadjeni_korijen):
     """Vraća (prevedena_latinica, je_kontekstna)."""
     if not preskoci_exact_i_stems:
         if r_low in EXACT:
@@ -906,7 +820,7 @@ def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_e
             )
         return osnova + _formatiraj_rijec(rijec_lat[-2:], "io", je_all_caps), False
 
-    korijen, idx = _nadji_korijen(r_low)
+    korijen, idx = nadjeni_korijen
     if korijen is None:
         return rijec_lat, False
 
@@ -920,7 +834,6 @@ def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_e
         return prefiks + _formatiraj_rijec(rijec_lat[idx:idx + len(korijen)], baza, je_all_caps) + sufiks, False
 
     return prefiks + _formatiraj_rijec(rijec_lat[idx:idx + len(korijen)], zamjena, je_all_caps) + sufiks, False
-
 
 T_FRAZE = 0.0
 T_SPLIT_RIJECI = 0.0
@@ -944,8 +857,8 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
 
     rezultat = []
     kes = RIJEC_KES
-    cir_set = CIR_SET
-    e_set = E_SLOVA_SET
+    e_det = E_DETEKCIJA.search
+    cir_det = CIR_DETEKCIJA.search
 
     for i, dio in enumerate(tokeni):
         if i % 2 == 0:
@@ -958,39 +871,41 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             rezultat.append(kes[dio])
             continue
 
-        znakovi = set(dio)
-        if not (znakovi & e_set):
+        if not e_det(dio):
             r_low_raw = dio.lower()
             if r_low_raw not in ('nisu', 'нису') and not r_low_raw.startswith(('sutra', 'сутра')):
                 rezultat.append(dio)
                 continue
 
-        je_cirilica = bool(znakovi & cir_set)
+        je_cirilica = bool(cir_det(dio))
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
         r_low = rijec_lat.lower()
 
         if r_low.startswith('zvezd') and i >= 2:
             prethodna = tokeni[i - 2]
-            prethodna_low = (cirilica_u_latinicu(prethodna) if _ima_cir(prethodna) else prethodna).lower()
+            prethodna_low = (cirilica_u_latinicu(prethodna) if cir_det(prethodna) else prethodna).lower()
             if prethodna_low.startswith('crven'):
                 rezultat.append(dio)
                 continue
 
-        je_dvosmisleno_ime = False
-        preskoci_exact_i_stems = False
-
-        # Brzi izlaz: ako riječ uopšte nema kandidata za zamjenu, ne provjeravaj ni imena ni regexe!
+        nadjeni_korijen = (None, -1)
         if (
             r_low not in EXACT
             and r_low not in STEMS
             and r_low not in BRZI_KONTEKST
             and not (r_low.endswith("eo") and len(r_low) > 3)
-            and _nadji_korijen(r_low)[0] is None
         ):
-            if not je_all_caps and len(kes) < MAX_KES_VELICINA:
-                kes[dio] = dio
-            rezultat.append(dio)
-            continue
+            nadjeni_korijen = _nadji_korijen(r_low)
+            if nadjeni_korijen[0] is None:
+                if not je_all_caps and len(kes) < MAX_KES_VELICINA:
+                    kes[dio] = dio
+                rezultat.append(dio)
+                continue
+        else:
+            nadjeni_korijen = _nadji_korijen(r_low)
+
+        je_dvosmisleno_ime = False
+        preskoci_exact_i_stems = False
 
         if je_all_caps:
             if _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
@@ -1007,7 +922,7 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
                 continue
 
         tekst_ijekavski, je_kontekstna = _prevedi_lat_rijec(
-            rijec_lat, r_low, tokeni, i, je_all_caps, preskoci_exact_i_stems
+            rijec_lat, r_low, tokeni, i, je_all_caps, preskoci_exact_i_stems, nadjeni_korijen
         )
 
         izlaz = latinica_u_cirilicu(tekst_ijekavski) if je_cirilica else tekst_ijekavski
