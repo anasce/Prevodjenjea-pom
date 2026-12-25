@@ -17,7 +17,7 @@ _BEZ_E_OSNOVE = (
 )
 
 
-EXACT = {'anae': 'anaeeeeeeeb',
+EXACT = {'anae': 'anaennn',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -578,9 +578,15 @@ def latinica_u_cirilicu(tekst):
 RIJECI_BEZ_E_PREFIKSI = tuple(
     _BEZ_E_OSNOVE + tuple(latinica_u_cirilicu(x) for x in _BEZ_E_OSNOVE)
 )
-ZASTICENI_PAROVI = {
+_ZASTICENI_PAROVI_OSNOVA = {
     'zvezd': ('crven',),
 }
+
+ZASTICENI_PAROVI = {}
+for _suf, _prefs in _ZASTICENI_PAROVI_OSNOVA.items():
+    _svi_prefs = tuple(_prefs + tuple(latinica_u_cirilicu(p) for p in _prefs))
+    ZASTICENI_PAROVI[_suf] = _svi_prefs
+    ZASTICENI_PAROVI[latinica_u_cirilicu(_suf)] = _svi_prefs
 
 
 # --- INDEKSIRANJE I PREKOMPAJLOVANJE ---
@@ -596,7 +602,7 @@ BRZI_KONTEKST = {
 
 
 RIJECI_REGEX = re.compile(r'([a-zA-ZčćžšđČĆŽŠĐŚśЀ-ӿ]+)')
-WORD_ONLY_REGEX = re.compile(r'^[a-zA-ZčćžšđČĆŽŠĐŚś]+$')
+
 
 
 EO_IZUZECI = {"pepeo", "video", "stereo", "rodeo", "cameo", "kameo", "paleo", "neo", "geodeo", "seo", "sedeo"}
@@ -701,7 +707,8 @@ def _zamijeni_frazu_match(match, ekavski_words, ijekavski_words):
     novi_djelovi = []
     w_brojac = 0
     for tok in RIJECI_REGEX.split(izv):
-        if WORD_ONLY_REGEX.match(tok) and w_brojac < len(ekavski_words):
+        if tok and tok.isalpha() and w_brojac < len(ekavski_words):
+
             ek_cisto = ekavski_words[w_brojac]
             nastavak = tok[len(ek_cisto):] if len(tok) >= len(ek_cisto) else ""
             novi_djelovi.append(_sacuvaj_velika_slova(tok, ijekavski_words[w_brojac] + nastavak))
@@ -777,15 +784,6 @@ def _izvuci_kontekst_prozor(tokeni, indeks):
                 break
 
     return prozor
-
-
-def _rijesi_kontekstnu_rijec(rijec_lat, r_low, tokeni, indeks, formatiraj):
-    kljucevi1, grupa1, grupa2 = BRZI_KONTEKST[r_low]
-    prozor = _izvuci_kontekst_prozor(tokeni, indeks)
-    ima_kontekst_1 = any(w.startswith(k) for w in prozor for k in kljucevi1)
-    baza = grupa1 if ima_kontekst_1 else grupa2
-    return formatiraj(rijec_lat, baza.get(r_low, r_low))
-
 
 
 
@@ -891,6 +889,17 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
                 continue
 
         je_cirilica = bool(cir_det(dio))
+        if i >= 2:
+            dio_low = dio.lower()
+            preskoci_par = False
+            for suf_pref, pref_lista in ZASTICENI_PAROVI.items():
+                if dio_low.startswith(suf_pref):
+                    if tokeni[i - 2].lower().startswith(pref_lista):
+                        preskoci_par = True
+                    break
+            if preskoci_par:
+                continue
+
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
         r_low = rijec_lat.lower()
 
