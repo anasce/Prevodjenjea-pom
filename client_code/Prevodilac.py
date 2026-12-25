@@ -17,7 +17,7 @@ _BEZ_E_OSNOVE = (
 )
 
 
-EXACT = {'anae': 'anaeaaa',
+EXACT = {'anae': 'anaeyyyy',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -814,7 +814,12 @@ def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_e
     if r_low in BRZI_KONTEKST:
         kljucevi1, grupa1, grupa2 = BRZI_KONTEKST[r_low]
         prozor = _izvuci_kontekst_prozor(tokeni, indeks)
-        ima_kontekst_1 = any(w.startswith(k) for w in prozor for k in kljucevi1)
+        ima_kontekst_1 = False
+        for w in prozor:
+            if w.startswith(kljucevi1):
+                ima_kontekst_1 = True
+                break
+
         baza = grupa1 if ima_kontekst_1 else grupa2
         return _formatiraj_rijec(rijec_lat, baza.get(r_low, r_low), je_all_caps), True
     if r_low.endswith("eo") and len(r_low) > 3 and r_low not in EO_IZUZECI:
@@ -1057,7 +1062,7 @@ def prevedi_cijeli_tekst(tekst):
         else:
             obicni_bafer.append(linija)
             bafer_duzina[0] += len(linija)
-            if bafer_duzina[0] >= 150000:
+            if bafer_duzina[0] >= 50000:
                 isprazni_bafer()
 
     isprazni_bafer()
