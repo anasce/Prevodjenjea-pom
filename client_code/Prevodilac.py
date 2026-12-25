@@ -17,7 +17,7 @@ _BEZ_E_OSNOVE = (
 )
 
 
-EXACT = {'anae': 'anaennn',
+EXACT = {'anae': 'anaeeeeeeeb',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -903,17 +903,7 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
         r_low = rijec_lat.lower()
 
-        if i >= 2:
-            preskoci_par = False
-            for suf_pref, pref_lista in ZASTICENI_PAROVI.items():
-                if r_low.startswith(suf_pref):
-                    prethodna = tokeni[i - 2]
-                    prethodna_low = (cirilica_u_latinicu(prethodna) if cir_det(prethodna) else prethodna).lower()
-                    if prethodna_low.startswith(pref_lista):
-                        preskoci_par = True
-                    break
-            if preskoci_par:
-                continue
+
 
 
         if not je_all_caps and rijec_lat == r_low and r_low in EXACT:
