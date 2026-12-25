@@ -17,7 +17,9 @@ class Form1(Form1Template):
     self.text_area_1.auto_expand = False
     self.text_area_2.auto_expand = False
 
+    self.akcije_red = GridPanel()
     self.akcije_panel = FlowPanel(align="left")
+    self.desni_akcije_panel = FlowPanel(align="right")
 
     self.copy_btn = Button(
       text="",
@@ -44,17 +46,21 @@ class Form1(Form1Template):
     self.brojac_label = Label(text="", foreground="#666666", visible=False)
 
     self.akcije_panel.add_component(self.copy_btn)
-    self.akcije_panel.add_component(self.clear_btn)
     self.akcije_panel.add_component(self.broji_btn)
     self.akcije_panel.add_component(self.brojac_label)
-    self.column_panel_1.add_component(self.akcije_panel)
+
+    self.desni_akcije_panel.add_component(self.clear_btn)
+
+    self.akcije_red.add_component(self.akcije_panel, row="A", col_xs=0, width_xs=8)
+    self.akcije_red.add_component(self.desni_akcije_panel, row="A", col_xs=8, width_xs=4)
+    self.column_panel_1.add_component(self.akcije_red)
 
     self.donji_razmak = Spacer(height=55)
     self.column_panel_1.add_component(self.donji_razmak)
 
     self.flow_desno = FlowPanel(align="right")
 
-    izabrana_ikona = random.choice(["fa:coffee", "fa:beer", "fa:glass", "fa:ik"])
+    izabrana_ikona = random.choice(["fa:coffee", "fa:beer", "fa:glass", "fa:heart"])
 
     self.coffee_btn = Button(
       text="Podrži nas ",
