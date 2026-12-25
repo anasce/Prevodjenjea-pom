@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaeeeeeeeb',
+EXACT = {'anae': 'anaemmm',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -328,7 +328,7 @@ NE_IJEKAVIZIRAJ_FRAZE = [
     r'црвен\w*\s+звезд\w*',
 ]
 
-ZASTICENE_FRAZE_REGEX = None
+
 
 
 
@@ -916,6 +916,13 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         je_cirilica = _ima_cir(dio)
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
         r_low = rijec_lat.lower()
+        if r_low.startswith('zvezd') and i >= 2:
+            prethodna = tokeni[i - 2]
+            prethodna_low = (cirilica_u_latinicu(prethodna) if _ima_cir(prethodna) else prethodna).lower()
+            if prethodna_low.startswith('crven'):
+                rezultat.append(dio)
+                continue
+
 
         je_dvosmisleno_ime = False
         preskoci_exact_i_stems = False
@@ -1012,31 +1019,7 @@ _FRAZE_OKIDACI_ZASTITA = ('crven',  'црвен')
 _TOKEN_VRATI_REGEX = re.compile(r'zzztoken(\d+)zzz')
 
 
-def _zastiti_fraze(tekst):
-    global ZASTICENE_FRAZE_REGEX
-    t_low = tekst.lower()
-    if not any(ok in t_low for ok in _FRAZE_OKIDACI_ZASTITA):
-        return tekst, None
 
-    if ZASTICENE_FRAZE_REGEX is None:
-        ZASTICENE_FRAZE_REGEX = re.compile('|'.join(NE_IJEKAVIZIRAJ_FRAZE), re.IGNORECASE)
-
-    zasticeno = []
-
-    def sacuvaj(match):
-        idx = len(zasticeno)
-        zasticeno.append(match.group(0))
-        return f"zzztoken{idx}zzz"
-
-    tekst = ZASTICENE_FRAZE_REGEX.sub(sacuvaj, tekst)
-    return tekst, zasticeno
-
-
-
-def _vrati_zasticeno(tekst, zasticeno):
-    if not zasticeno:
-        return tekst
-    return _TOKEN_VRATI_REGEX.sub(lambda m: zasticeno[int(m.group(1))], tekst)
 
 
 def prevedi_cijeli_tekst(tekst):
@@ -1061,9 +1044,7 @@ def prevedi_cijeli_tekst(tekst):
         blok = "".join(obicni_bafer)
         del obicni_bafer[:]
         bafer_duzina[0] = 0
-        p_zasticen, zasticeno = _zastiti_fraze(blok)
-        preveden = zamijeni_rijeci(p_zasticen)
-        rezultat.append(_vrati_zasticeno(preveden, zasticeno))
+        rezultat.append(zamijeni_rijeci(blok))
 
     for linija in linije:
         if not linija.strip():
@@ -1075,9 +1056,7 @@ def prevedi_cijeli_tekst(tekst):
             isprazni_bafer()
             if poznata_imena is None:
                 poznata_imena = _izvuci_imena_i_prezimena(linije)
-            p_zasticen, zasticeno = _zastiti_fraze(linija)
-            preveden = zamijeni_rijeci(p_zasticen, poznata_imena=poznata_imena)
-            rezultat.append(_vrati_zasticeno(preveden, zasticeno))
+            rezultat.append(zamijeni_rijeci(linija, poznata_imena=poznata_imena))
         else:
             obicni_bafer.append(linija)
             bafer_duzina[0] += len(linija)
