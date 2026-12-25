@@ -11,7 +11,7 @@ try:
 except ImportError:
     IMA_OS = False
 
-EXACT = {'anae': 'anaekkk',
+EXACT = {'anae': 'anaeddd',
      'razmenama': 'razmjenama', 'bezgrešan': 'bezgriješan',
     'nesvestan': 'nesvjestan', 'verovatan': 'vjerovatan', 'zahtevima': 'zahtjevima',
     'izvestan': 'izvjestan', 'netrezan': 'netrijezan', 'neutešan': 'neutješan',
@@ -898,20 +898,17 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
                 continue
 
         nadjeni_korijen = (None, -1)
-        if (
-            r_low not in EXACT
-            and r_low not in STEMS
-            and r_low not in BRZI_KONTEKST
-            and not (r_low.endswith("eo") and len(r_low) > 3)
-        ):
+        if r_low in EXACT or r_low in STEMS or r_low in BRZI_KONTEKST:
+            pass
+        elif r_low.endswith("eo") and len(r_low) > 3:
+            pass
+        else:
             nadjeni_korijen = _nadji_korijen(r_low)
             if nadjeni_korijen[0] is None:
                 if not je_all_caps and len(kes) < MAX_KES_VELICINA:
                     kes[dio] = dio
                 rezultat.append(dio)
                 continue
-        else:
-            nadjeni_korijen = _nadji_korijen(r_low)
 
         je_dvosmisleno_ime = False
         preskoci_exact_i_stems = False
