@@ -1191,8 +1191,10 @@ def probudi_server():
  
 def ijekavizuj_tekst(tekst):
     try:
-        return prevedi_cijeli_tekst(tekst)
+        rezultat = prevedi_cijeli_tekst(tekst)
+        return "[V26] " + rezultat
     except Exception:
         return tekst
+
 
            
