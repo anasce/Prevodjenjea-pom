@@ -718,69 +718,84 @@ def _sacuvaj_velika_slova(izv, zam):
 GRANICNICI_KONTEKSTA = {'.', ';', '!', '?', '\n'}
 
 
+FRAZE_MAPA_BRZA = None
+FRAZE_SVE_REGEX = None
+
 def _get_prekompajlovane_fraze():
-    global PREKOMPAJLOVANE_FRAZE
-    if PREKOMPAJLOVANE_FRAZE is None:
-        lista = []
+    global FRAZE_MAPA_BRZA, FRAZE_SVE_REGEX
+    if FRAZE_SVE_REGEX is None:
+        mapa = {}
+        djelovi_regexa = []
         slova_pat = r"[a-zA-ZčćžšđČĆŽŠĐŚśЀ-ӿ]*"
         spojnica = slova_pat + r"\s+"
-        for fraza, zamjena in sorted(STEM_FRAZE.items(), key=lambda x: len(x[0]), reverse=True):
-            # Bez re.IGNORECASE u regexu - radimo nad tekst.lower() da izbjegnemo Skulpt bugove sa Unicode case-foldingom
-            regex_djelovi = [re.escape(d.lower()) for d in fraza.split()]
-            pattern_str = r"\b" + spojnica.join(regex_djelovi) + slova_pat + r"\b"
-            lista.append((re.compile(pattern_str), fraza.split(), zamjena.split()))
-        PREKOMPAJLOVANE_FRAZE = lista
-    return PREKOMPAJLOVANE_FRAZE
 
+        for fraza, zamjena in sorted(STEM_FRAZE.items(), key=lambda x: len(x[0]), reverse=True):
+            ek_words = fraza.lower().split()
+            ij_words = zamjena.lower().split()
+            regex_djelovi = [re.escape(d) for d in ek_words]
+            pat_str = r"\b" + spojnica.join(regex_djelovi) + slova_pat + r"\b"
+            djelovi_regexa.append(pat_str)
+            mapa[tuple(ek_words)] = (ek_words, ij_words)
+
+        FRAZE_MAPA_BRZA = mapa
+        FRAZE_SVE_REGEX = re.compile("|".join(djelovi_regexa))
+    return FRAZE_SVE_REGEX, FRAZE_MAPA_BRZA
 
 def _primijeni_fraze(tekst):
     t_low = tekst.lower()
     if not any(ok in t_low for ok in FRAZE_OKIDACI):
         return tekst
 
-    trenutna = tekst
-    for pattern, ek_words, ij_words in _get_prekompajlovane_fraze():
-        trenutna_low = trenutna.lower()
-        djelovi = []
-        pos = 0
-        nasao = False
+    sve_regex, mapa_brza = _get_prekompajlovane_fraze()
+    djelovi = []
+    pos = 0
+    nasao = False
+    n = len(t_low)
 
-        while pos < len(trenutna_low):
-            if pos > 0:
-                ostatak = trenutna_low[pos - 1:]
-                offset = 1
-            else:
-                ostatak = trenutna_low
-                offset = 0
+    while pos < n:
+        if pos > 0:
+            # Siječemo samo mali isječak (do 200 znakova) ili tražimo od pos-1
+            ostatak = t_low[pos - 1:]
+            offset = 1
+        else:
+            ostatak = t_low
+            offset = 0
 
-            m = pattern.search(ostatak)
-            if not m:
-                break
+        m = sve_regex.search(ostatak)
+        if not m:
+            break
 
-            m_start = m.start()
-            m_end = m.end()
+        m_start = m.start()
+        m_end = m.end()
 
-            if offset == 1 and m_start == 0:
-                pos += 1
-                continue
+        if offset == 1 and m_start == 0:
+            pos += 1
+            continue
 
-            nasao = True
-            start = pos - offset + m_start
-            end = pos - offset + m_end
+        nasao = True
+        start = pos - offset + m_start
+        end = pos - offset + m_end
 
-            djelovi.append(trenutna[pos:start])
-            izv_isjecak = trenutna[start:end]
-            djelovi.append(_zamijeni_frazu_isjecak(izv_isjecak, ek_words, ij_words))
-            pos = end if end > start else start + 1
+        djelovi.append(tekst[pos:start])
+        izv_isjecak = tekst[start:end]
 
-        if nasao:
-            djelovi.append(trenutna[pos:])
-            trenutna = "".join(djelovi)
+        # Nađi odgovarajući par (ek_words, ij_words) za uhvaćeni isječak
+        uhvacene_rijeci = [w.lower() for w in RIJECI_REGEX.split(izv_isjecak)[1::2] if w]
+        zamijenjeno = izv_isjecak
+        for kljuc_tup, (ek_words, ij_words) in mapa_brza.items():
+            if len(uhvacene_rijeci) >= len(kljuc_tup):
+                if all(uhvacene_rijeci[k].startswith(kljuc_tup[k]) for k in range(len(kljuc_tup))):
+                    zamijenjeno = _zamijeni_frazu_isjecak(izv_isjecak, ek_words, ij_words)
+                    break
 
-    return trenutna
+        djelovi.append(zamijenjeno)
+        pos = end if end > start else start + 1
 
+    if not nasao:
+        return tekst
 
-
+    djelovi.append(tekst[pos:])
+    return "".join(djelovi)
 
 def _zamijeni_frazu_isjecak(izv, ekavski_words, ijekavski_words):
     je_cir = bool(CIR_DETEKCIJA.search(izv))
