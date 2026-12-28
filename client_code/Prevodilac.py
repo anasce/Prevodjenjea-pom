@@ -1190,11 +1190,15 @@ def probudi_server():
     pass
  
 def ijekavizuj_tekst(tekst):
+    import time
+    t0 = time.time()
     try:
         rezultat = prevedi_cijeli_tekst(tekst)
-        return "[V26] " + rezultat
-    except Exception:
-        return tekst
+        dt = round(time.time() - t0, 2)
+        return "[V26 | samo prevod: " + str(dt) + "s]\n" + rezultat
+    except Exception as e:
+        return "[GRESKA: " + str(e) + "]\n" + tekst
+
 
 
            
