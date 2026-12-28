@@ -721,81 +721,85 @@ GRANICNICI_KONTEKSTA = {'.', ';', '!', '?', '\n'}
 FRAZE_MAPA_BRZA = None
 FRAZE_SVE_REGEX = None
 
-def _get_prekompajlovane_fraze():
-    global FRAZE_MAPA_BRZA, FRAZE_SVE_REGEX
-    if FRAZE_SVE_REGEX is None:
-        mapa = {}
-        djelovi_regexa = []
-        slova_pat = r"[a-zA-ZčćžšđČĆŽŠĐŚśЀ-ӿ]*"
-        spojnica = slova_pat + r"\s+"
+FRAZE_INDEKS = None
 
+def _get_fraze_indeks():
+    global FRAZE_INDEKS
+    if FRAZE_INDEKS is None:
+        # Grupišemo fraze po prvoj riječi (prefiksu) radi O(1) provjere
+        indeks = {}
         for fraza, zamjena in sorted(STEM_FRAZE.items(), key=lambda x: len(x[0]), reverse=True):
             ek_words = fraza.lower().split()
             ij_words = zamjena.lower().split()
-            regex_djelovi = [re.escape(d) for d in ek_words]
-            pat_str = r"\b" + spojnica.join(regex_djelovi) + slova_pat + r"\b"
-            djelovi_regexa.append(pat_str)
-            mapa[tuple(ek_words)] = (ek_words, ij_words)
-
-        FRAZE_MAPA_BRZA = mapa
-        FRAZE_SVE_REGEX = re.compile("|".join(djelovi_regexa))
-    return FRAZE_SVE_REGEX, FRAZE_MAPA_BRZA
+            prva = ek_words[0]
+            if prva not in indeks:
+                indeks[prva] = []
+            indeks[prva].append((ek_words, ij_words))
+        FRAZE_INDEKS = indeks
+    return FRAZE_INDEKS
 
 def _primijeni_fraze(tekst):
     t_low = tekst.lower()
     if not any(ok in t_low for ok in FRAZE_OKIDACI):
         return tekst
 
-    sve_regex, mapa_brza = _get_prekompajlovane_fraze()
-    djelovi = []
-    pos = 0
-    nasao = False
-    n = len(t_low)
+    indeks = _get_fraze_indeks()
+    tokeni = RIJECI_REGEX.split(tekst)
+    n = len(tokeni)
+    promijenjeno = False
 
-    while pos < n:
-        if pos > 0:
-            # Siječemo samo mali isječak (do 200 znakova) ili tražimo od pos-1
-            ostatak = t_low[pos - 1:]
-            offset = 1
-        else:
-            ostatak = t_low
-            offset = 0
-
-        m = sve_regex.search(ostatak)
-        if not m:
-            break
-
-        m_start = m.start()
-        m_end = m.end()
-
-        if offset == 1 and m_start == 0:
-            pos += 1
-            continue
-
-        nasao = True
-        start = pos - offset + m_start
-        end = pos - offset + m_end
-
-        djelovi.append(tekst[pos:start])
-        izv_isjecak = tekst[start:end]
-
-        # Nađi odgovarajući par (ek_words, ij_words) za uhvaćeni isječak
-        uhvacene_rijeci = [w.lower() for w in RIJECI_REGEX.split(izv_isjecak)[1::2] if w]
-        zamijenjeno = izv_isjecak
-        for kljuc_tup, (ek_words, ij_words) in mapa_brza.items():
-            if len(uhvacene_rijeci) >= len(kljuc_tup):
-                if all(uhvacene_rijeci[k].startswith(kljuc_tup[k]) for k in range(len(kljuc_tup))):
-                    zamijenjeno = _zamijeni_frazu_isjecak(izv_isjecak, ek_words, ij_words)
+    i = 1
+    while i < n:
+        tok = tokeni[i]
+        if tok:
+            w0_lat = (cirilica_u_latinicu(tok) if CIR_DETEKCIJA.search(tok) else tok).lower()
+            # Provjeri da li w0_lat počinje nekim ključem prve riječi iz fraza
+            kandidati = None
+            for prva_pref, lista_parova in indeks.items():
+                if w0_lat.startswith(prva_pref):
+                    kandidati = lista_parova
                     break
 
-        djelovi.append(zamijenjeno)
-        pos = end if end > start else start + 1
+            if kandidati:
+                for ek_words, ij_words in kandidati:
+                    broj_rijeci = len(ek_words)
+                    zadnji_indeks = i + (broj_rijeci - 1) * 2
+                    if zadnji_indeks >= n:
+                        continue
 
-    if not nasao:
-        return tekst
+                    # Provjeri da između riječi nema znakova interpunkcije (samo razmaci/novi redovi)
+                    samo_razmaci = True
+                    for s_idx in range(i + 1, zadnji_indeks, 2):
+                        if tokeni[s_idx].strip():
+                            samo_razmaci = False
+                            break
+                    if not samo_razmaci:
+                        continue
 
-    djelovi.append(tekst[pos:])
-    return "".join(djelovi)
+                    # Provjeri sve preostale riječi fraze
+                    poklapa_se = True
+                    for k in range(1, broj_rijeci):
+                        wk = tokeni[i + k * 2]
+                        wk_lat = (cirilica_u_latinicu(wk) if CIR_DETEKCIJA.search(wk) else wk).lower()
+                        if not wk_lat.startswith(ek_words[k]):
+                            poklapa_se = False
+                            break
+
+                    if poklapa_se:
+                        for k in range(broj_rijeci):
+                            idx_r = i + k * 2
+                            orig_r = tokeni[idx_r]
+                            je_cir = bool(CIR_DETEKCIJA.search(orig_r))
+                            orig_lat = cirilica_u_latinicu(orig_r) if je_cir else orig_r
+                            nastavak = orig_lat[len(ek_words[k]):] if len(orig_lat) >= len(ek_words[k]) else ""
+                            novi_lat = _sacuvaj_velika_slova(orig_lat, ij_words[k] + nastavak)
+                            tokeni[idx_r] = latinica_u_cirilicu(novi_lat) if je_cir else novi_lat
+                        promijenjeno = True
+                        i = zadnji_indeks
+                        break
+        i += 2
+
+    return "".join(tokeni) if promijenjeno else tekst
 
 def _zamijeni_frazu_isjecak(izv, ekavski_words, ijekavski_words):
     je_cir = bool(CIR_DETEKCIJA.search(izv))
@@ -1207,6 +1211,7 @@ if IMA_OS:
     if __name__ == "__main__":
         if len(sys.argv) == 3:
             a_datoteku(sys.argv[1], sys.argv[2])
+
 def probudi_server():
     # Ova funkcija namjerno ne radi ništa.
     # Samim tim što je klijent pozove, Anvil mora da podigne Python i učita cijeli ovaj modul u memoriju.
