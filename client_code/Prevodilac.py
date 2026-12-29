@@ -564,23 +564,26 @@ LAT_U_CIR_MAPA = {
     'C': 'Ц', 'c': 'ц', 'Č': 'Ч', 'č': 'ч', 'Š': 'Ш', 'ш': 'ш'
 }
 
-_CIR_U_LAT_GET = CIR_U_LAT_MAPA.get
+CIR_U_LAT_REGEX = re.compile('|'.join(re.escape(k) for k in sorted(CIR_U_LAT_MAPA.keys(), key=len, reverse=True)))
 LAT_U_CIR_REGEX = re.compile('|'.join(re.escape(k) for k in sorted(LAT_U_CIR_MAPA.keys(), key=len, reverse=True)))
 CIR_DETEKCIJA = re.compile(r'[Ѐ-ӿ]')
+E_DETEKCIJA = re.compile(r'[eEеЕ]')
+
 FRAZE_OKIDACI = ('savet', 'bel', 'deda', 'snešk', 'snesk', 'mlečn', 'mlecn', 'već', 'vec', 'svetsk')
 _FRAZE_OKIDACI_SVE = FRAZE_OKIDACI + tuple(
     LAT_U_CIR_REGEX.sub(lambda m: LAT_U_CIR_MAPA[m.group(0)], x) for x in FRAZE_OKIDACI
 )
+FRAZE_OKIDACI_REGEX = re.compile('|'.join(re.escape(x) for x in _FRAZE_OKIDACI_SVE), re.IGNORECASE)
 
 def _ima_cir(s):
     return bool(CIR_DETEKCIJA.search(s))
 
 def cirilica_u_latinicu(tekst):
-    get = _CIR_U_LAT_GET
-    t = "".join(get(c, c) for c in tekst)
+    t = CIR_U_LAT_REGEX.sub(lambda m: CIR_U_LAT_MAPA[m.group(0)], tekst)
     if 'С́' in t or 'с́' in t:
         t = t.replace('С́', 'Ś').replace('с́', 'ś')
     return t
+
 
 
 def latinica_u_cirilicu(tekst):
@@ -671,7 +674,7 @@ PREKOMPAJLOVANE_FRAZE = None
 RIJEC_KES = {}
 CAPS_KES = {}
 _CAPS_KES_POTPIS = None
-MAX_KES_VELICINA = 60000
+MAX_KES_VELICINA = 15000
 
 def _je_pocetak_recenice(tokeni, indeks):
     """Provjerava da li je riječ na indeksu na početku teksta ili nakon . ! ? \n"""
@@ -969,13 +972,13 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
 
     tokeni = RIJECI_REGEX.split(tekst)
 
-    t_low = tekst.lower()
-    if any(ok in t_low for ok in _FRAZE_OKIDACI_SVE):
+    if FRAZE_OKIDACI_REGEX.search(tekst):
         zasticeni_fraze = _primijeni_fraze_nad_tokenima(tokeni)
     else:
         zasticeni_fraze = None
 
     cir_det = CIR_DETEKCIJA.search
+    e_det = E_DETEKCIJA.search
 
     for i in range(1, len(tokeni), 2):
         if zasticeni_fraze and i in zasticeni_fraze:
@@ -985,17 +988,17 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         if not dio:
             continue
 
+        # 1. Riječi bez slova 'e' odmah preskoči i NE puni keš njima
+        if not e_det(dio):
+            if not _pocinje_sa_nekim(dio.lower(), RIJECI_BEZ_E_PREFIKSI):
+                continue
+
+        # 2. Keš provjera (sada sadrži samo riječi sa 'e', pa ostaje mali i brz)
         if dio in kes:
             kesirano = kes[dio]
             if kesirano is not None:
                 tokeni[i] = kesirano
             continue
-
-        if 'e' not in dio and 'E' not in dio and 'е' not in dio and 'Е' not in dio:
-            if not _pocinje_sa_nekim(dio.lower(), RIJECI_BEZ_E_PREFIKSI):
-                if len(kes) < MAX_KES_VELICINA:
-                    kes[dio] = None
-                continue
 
         je_cirilica = bool(cir_det(dio))
         if dio[0].lower() in _ZASTICENI_PRVA_SLOVA:
