@@ -649,17 +649,25 @@ DOZVOLJENI_VELIKO_SET = frozenset({'nemci', 'nemcima', 'nemaca', 'belil', 'verov
 
 
 
-PREKOMPAJLOVANE_FRAZE = None
-
-
-
-
 
 # --- KEŠ MEMORIJA ZA BEZKONTEKSTNE RIJEČI ---
 RIJEC_KES = {}
 CAPS_KES = {}
 _CAPS_KES_POTPIS = None
 MAX_KES_VELICINA = 35000
+
+_SVE_DIREKTNE_RIJECI = frozenset(EXACT.keys()) | frozenset(STEMS.keys()) | frozenset(BRZI_KONTEKST.keys())
+
+for _w in (
+    'je', 'se', 'ne', 'me', 'te', 'sve', 'ove', 'one', 'tebe', 'sebe', 'mene',
+    'koje', 'kojem', 'kojeg', 'njemu', 'njene', 'njegove', 'njegov', 'njegova',
+    'је', 'се', 'не', 'ме', 'те', 'све', 'ове', 'оне', 'тебе', 'себе', 'мене',
+    'које', 'којем', 'којег', 'њему', 'њене', 'његове', 'његов', 'његова'
+):
+    RIJEC_KES[_w] = _w
+    RIJEC_KES[_w.capitalize()] = _w.capitalize()
+
+
 
 def _je_pocetak_recenice(tokeni, indeks):
     """Provjerava da li je riječ na indeksu na početku teksta ili nakon . ! ? \n"""
@@ -696,16 +704,6 @@ def _sacuvaj_velika_slova(izv, zam):
 
 
 
-
-
-
-GRANICNICI_KONTEKSTA = {'.', ';', '!', '?', '\n'}
-
-
-FRAZE_MAPA_BRZA = None
-FRAZE_SVE_REGEX = None
-
-FRAZE_INDEKS = None
 
 FRAZE_INDEKS_3 = None
 
@@ -780,21 +778,6 @@ def _primijeni_fraze_nad_tokenima(tokeni):
 
     return zasticeni_indeksi
 
-def _zamijeni_frazu_isjecak(izv, ekavski_words, ijekavski_words):
-    je_cir = bool(CIR_DETEKCIJA.search(izv))
-    djelovi = RIJECI_REGEX.split(izv)
-    w_brojac = 0
-
-    for i in range(1, len(djelovi), 2):
-        tok = djelovi[i]
-        if tok and w_brojac < len(ekavski_words):
-            ek_cisto = ekavski_words[w_brojac]
-            nastavak = tok[len(ek_cisto):] if len(tok) >= len(ek_cisto) else ""
-            djelovi[i] = _sacuvaj_velika_slova(tok, ijekavski_words[w_brojac] + nastavak)
-            w_brojac += 1
-
-    lat_zam = "".join(djelovi)
-    return latinica_u_cirilicu(lat_zam) if je_cir else lat_zam
 
 
 
@@ -952,7 +935,8 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         return tekst
 
     je_all_caps = poznata_imena is not None
-    kes = None if je_all_caps else RIJEC_KES
+    kes = CAPS_KES if je_all_caps else RIJEC_KES
+
     tokeni = RIJECI_REGEX.split(tekst)
 
     if FRAZE_OKIDACI_REGEX.search(tekst):
@@ -993,16 +977,17 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             continue
 
         nadjeni_korijen = (None, -1)
-        if r_low in EXACT or r_low in STEMS or r_low in BRZI_KONTEKST:
+        if r_low in _SVE_DIREKTNE_RIJECI:
             pass
         elif r_low.endswith("eo") and len(r_low) > 3:
             pass
         else:
             nadjeni_korijen = _nadji_korijen(r_low)
             if nadjeni_korijen[0] is None:
-                if kes is not None and len(kes) < MAX_KES_VELICINA:
+                if len(kes) < MAX_KES_VELICINA:
                     kes[dio] = dio
                 continue
+
 
 
         je_dvosmisleno_ime = False
