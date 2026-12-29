@@ -543,7 +543,6 @@ KONTEKST_MAPE = [
 
 CIR_U_LAT_MAPA = {
     'Љ': 'Lj', 'Њ': 'Nj', 'Џ': 'Dž', 'љ': 'lj', 'њ': 'nj', 'џ': 'dž',
-    'С́': 'Ś', 'с́': 'ś',
     'А': 'A', 'а': 'a', 'Б': 'B', 'б': 'b', 'В': 'V', 'в': 'v', 'Г': 'G', 'г': 'g',
     'Д': 'D', 'д': 'd', 'Ђ': 'Đ', 'ђ': 'đ', 'Е': 'E', 'е': 'e', 'Ж': 'Ž', 'ж': 'ž',
     'З': 'Z', 'з': 'z', 'И': 'I', 'и': 'i', 'Ј': 'J', 'ј': 'j', 'К': 'K', 'к': 'k',
@@ -562,23 +561,29 @@ LAT_U_CIR_MAPA = {
     'L': 'Л', 'l': 'л', 'M': 'М', 'm': 'м', 'N': 'Н', 'n': 'н', 'O': 'О', 'o': 'о',
     'P': 'П', 'p': 'п', 'R': 'Р', 'r': 'р', 'S': 'С', 's': 'с', 'T': 'Т', 't': 'т',
     'Ć': 'Ћ', 'ć': 'ћ', 'U': 'У', 'u': 'у', 'F': 'Ф', 'f': 'ф', 'H': 'Х', 'h': 'х',
-    'C': 'Ц', 'c': 'ц', 'Č': 'Ч', 'č': 'ч', 'Š': 'Ш', 'š': 'ш'
+    'C': 'Ц', 'c': 'ц', 'Č': 'Ч', 'č': 'ч', 'Š': 'Ш', 'ш': 'ш'
 }
 
-CIR_U_LAT_REGEX = re.compile('|'.join(re.escape(k) for k in sorted(CIR_U_LAT_MAPA.keys(), key=len, reverse=True)))
+_CIR_U_LAT_TRANS = {ord(k): v for k, v in CIR_U_LAT_MAPA.items()}
 LAT_U_CIR_REGEX = re.compile('|'.join(re.escape(k) for k in sorted(LAT_U_CIR_MAPA.keys(), key=len, reverse=True)))
 CIR_DETEKCIJA = re.compile(r'[Ѐ-ӿ]')
-E_DETEKCIJA = re.compile(r'[eEеЕ]')
-FRAZE_OKIDACI = ('savet', 'bel', 'deda', 'snešk', 'snesk', 'mlečn', 'mlecn', 'već', 'vec', 'svetsk',)
+FRAZE_OKIDACI = ('savet', 'bel', 'deda', 'snešk', 'snesk', 'mlečn', 'mlecn', 'već', 'vec', 'svetsk')
+_FRAZE_OKIDACI_SVE = FRAZE_OKIDACI + tuple(
+    LAT_U_CIR_REGEX.sub(lambda m: LAT_U_CIR_MAPA[m.group(0)], x) for x in FRAZE_OKIDACI
+)
 
 def _ima_cir(s):
     return bool(CIR_DETEKCIJA.search(s))
 
 def cirilica_u_latinicu(tekst):
-    return CIR_U_LAT_REGEX.sub(lambda m: CIR_U_LAT_MAPA[m.group(0)], tekst)
+    t = tekst.translate(_CIR_U_LAT_TRANS)
+    if 'С́' in t or 'с́' in t:
+        t = t.replace('С́', 'Ś').replace('с́', 'ś')
+    return t
 
 def latinica_u_cirilicu(tekst):
     return LAT_U_CIR_REGEX.sub(lambda m: LAT_U_CIR_MAPA[m.group(0)], tekst)
+
 
 RIJECI_BEZ_E_PREFIKSI = tuple(
     _BEZ_E_OSNOVE + tuple(latinica_u_cirilicu(x) for x in _BEZ_E_OSNOVE)
@@ -662,7 +667,9 @@ PREKOMPAJLOVANE_FRAZE = None
 
 # --- KEŠ MEMORIJA ZA BEZKONTEKSTNE RIJEČI ---
 RIJEC_KES = {}
-MAX_KES_VELICINA = 50000
+CAPS_KES = {}
+_CAPS_KES_POTPIS = None
+MAX_KES_VELICINA = 60000
 
 def _je_pocetak_recenice(tokeni, indeks):
     """Provjerava da li je riječ na indeksu na početku teksta ili nakon . ! ? \n"""
@@ -675,39 +682,22 @@ def _je_pocetak_recenice(tokeni, indeks):
         cisto = tok.strip()
         if not cisto:
             continue
-        if any(c in {'.', '!', '?', '\n'} for c in cisto):
-            return True
-        return False
+        return '.' in cisto or '!' in cisto or '?' in cisto or '\n' in cisto
     return True
-
-def _je_sve_veliko(s):
-    return bool(s) and s == s.upper() and s != s.lower()
-
-def _je_sve_malo(s):
-    return bool(s) and s == s.lower() and s != s.upper()
-
-def _je_prvo_veliko(s):
-    if not s:
-        return False
-    return (
-        s[0] == s[0].upper()
-        and s[0] != s[0].lower()
-        and (len(s) == 1 or s[1:] == s[1:].lower())
-    )
 
 def _sacuvaj_velika_slova(izv, zam):
     if not izv or not zam:
         return zam
-    if _je_sve_veliko(izv):
+    if izv.isupper():
         return zam.upper()
-    if _je_sve_malo(izv):
+    if izv.islower():
         return zam.lower()
-    if _je_prvo_veliko(izv):
+    if izv.istitle():
         return zam[0].upper() + zam[1:].lower()
-    last_upper = _je_sve_veliko(izv[-1])
+    last_upper = izv[-1].isupper()
     len_izv = len(izv)
     return "".join(
-        c.upper() if (_je_sve_veliko(izv[i]) if i < len_izv else last_upper) else c.lower()
+        c.upper() if (izv[i].isupper() if i < len_izv else last_upper) else c.lower()
         for i, c in enumerate(zam)
     )
 
@@ -739,21 +729,19 @@ def _get_fraze_indeks():
         FRAZE_INDEKS_3 = indeks
     return FRAZE_INDEKS_3
 
-def _primijeni_fraze(tekst):
-    t_low = tekst.lower()
-    if not any(ok in t_low for ok in FRAZE_OKIDACI):
-        return tekst
-
+def _primijeni_fraze_nad_tokenima(tokeni):
+    """Primjenjuje fraze direktno nad već podijeljenom listom tokena."""
     indeks = _get_fraze_indeks()
-    tokeni = RIJECI_REGEX.split(tekst)
     n = len(tokeni)
-    promijenjeno = False
+    zasticeni_indeksi = set()
+    cir_det = CIR_DETEKCIJA.search
 
     i = 1
     while i < n:
         tok = tokeni[i]
         if len(tok) >= 3:
-            w0_lat = (cirilica_u_latinicu(tok) if CIR_DETEKCIJA.search(tok) else tok).lower()
+            je_cir0 = bool(cir_det(tok))
+            w0_lat = (cirilica_u_latinicu(tok) if je_cir0 else tok).lower()
             kandidati = indeks.get(w0_lat[:3])
 
             if kandidati:
@@ -776,7 +764,7 @@ def _primijeni_fraze(tekst):
                     poklapa_se = True
                     for k in range(1, broj_rijeci):
                         wk = tokeni[i + k * 2]
-                        wk_lat = (cirilica_u_latinicu(wk) if CIR_DETEKCIJA.search(wk) else wk).lower()
+                        wk_lat = (cirilica_u_latinicu(wk) if cir_det(wk) else wk).lower()
                         if not wk_lat.startswith(ek_words[k]):
                             poklapa_se = False
                             break
@@ -785,18 +773,17 @@ def _primijeni_fraze(tekst):
                         for k in range(broj_rijeci):
                             idx_r = i + k * 2
                             orig_r = tokeni[idx_r]
-                            je_cir = bool(CIR_DETEKCIJA.search(orig_r))
+                            je_cir = bool(cir_det(orig_r))
                             orig_lat = cirilica_u_latinicu(orig_r) if je_cir else orig_r
                             nastavak = orig_lat[len(ek_words[k]):] if len(orig_lat) >= len(ek_words[k]) else ""
                             novi_lat = _sacuvaj_velika_slova(orig_lat, ij_words[k] + nastavak)
                             tokeni[idx_r] = latinica_u_cirilicu(novi_lat) if je_cir else novi_lat
-                        promijenjeno = True
+                            zasticeni_indeksi.add(idx_r)
                         i = zadnji_indeks
                         break
         i += 2
 
-    return "".join(tokeni) if promijenjeno else tekst
-
+    return zasticeni_indeksi
 def _zamijeni_frazu_isjecak(izv, ekavski_words, ijekavski_words):
     je_cir = bool(CIR_DETEKCIJA.search(izv))
     djelovi = RIJECI_REGEX.split(izv)
@@ -964,37 +951,49 @@ def _prevedi_lat_rijec(rijec_lat, r_low, tokeni, indeks, je_all_caps, preskoci_e
 
 
 def zamijeni_rijeci(tekst, poznata_imena=None):
-    global T_FRAZE, T_SPLIT_RIJECI, T_PETLJA
+    global _CAPS_KES_POTPIS
     if not tekst:
         return tekst
 
     je_all_caps = poznata_imena is not None
+    if je_all_caps:
+        potpis = id(poznata_imena)
+        if _CAPS_KES_POTPIS != potpis:
+            CAPS_KES.clear()
+            _CAPS_KES_POTPIS = potpis
+        kes = CAPS_KES
+    else:
+        kes = RIJEC_KES
 
-    #t0 = time.time()
-    tekst_fraze = _primijeni_fraze(tekst)
-    #t1 = time.time()
-    tokeni = RIJECI_REGEX.split(tekst_fraze)
-    #t2 = time.time()
+    tokeni = RIJECI_REGEX.split(tekst)
 
-    #T_FRAZE += t1 - t0
-    #T_SPLIT_RIJECI += t2 - t1
+    t_low = tekst.lower()
+    if any(ok in t_low for ok in _FRAZE_OKIDACI_SVE):
+        zasticeni_fraze = _primijeni_fraze_nad_tokenima(tokeni)
+    else:
+        zasticeni_fraze = None
 
-    kes = RIJEC_KES
-    e_det = E_DETEKCIJA.search
     cir_det = CIR_DETEKCIJA.search
 
     for i in range(1, len(tokeni), 2):
+        if zasticeni_fraze and i in zasticeni_fraze:
+            continue
+
         dio = tokeni[i]
         if not dio:
             continue
-        if not je_all_caps and dio in kes:
-            tokeni[i] = kes[dio]
+
+        if dio in kes:
+            kesirano = kes[dio]
+            if kesirano is not None:
+                tokeni[i] = kesirano
             continue
 
-        if not e_det(dio):
+        if 'e' not in dio and 'E' not in dio and 'е' not in dio and 'Е' not in dio:
             if not _pocinje_sa_nekim(dio.lower(), RIJECI_BEZ_E_PREFIKSI):
+                if len(kes) < MAX_KES_VELICINA:
+                    kes[dio] = None
                 continue
-
 
         je_cirilica = bool(cir_det(dio))
         if dio[0].lower() in _ZASTICENI_PRVA_SLOVA:
@@ -1004,7 +1003,6 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
                 for p1, p2_lista in ZASTICENI_PRVA.items():
                     if dio_low.startswith(p1):
                         if _pocinje_sa_nekim(tokeni[i + 2].lower(), p2_lista):
-
                             preskoci_par = True
                         break
             if not preskoci_par and i >= 2 and not tokeni[i - 1].strip():
@@ -1018,23 +1016,16 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             if preskoci_par:
                 continue
 
-
-
         rijec_lat = cirilica_u_latinicu(dio) if je_cirilica else dio
         r_low = rijec_lat.lower()
-
-
-
 
         if not je_all_caps and rijec_lat == r_low and r_low in EXACT:
             zam = EXACT[r_low]
             izlaz = latinica_u_cirilicu(zam) if je_cirilica else zam
             if len(kes) < MAX_KES_VELICINA:
-                kes[dio] = izlaz
+                kes[dio] = None if izlaz == dio else izlaz
             tokeni[i] = izlaz
             continue
-
-
 
         nadjeni_korijen = (None, -1)
         if r_low in EXACT or r_low in STEMS or r_low in BRZI_KONTEKST:
@@ -1044,8 +1035,8 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         else:
             nadjeni_korijen = _nadji_korijen(r_low)
             if nadjeni_korijen[0] is None:
-                if not je_all_caps and len(kes) < MAX_KES_VELICINA:
-                    kes[dio] = dio
+                if len(kes) < MAX_KES_VELICINA:
+                    kes[dio] = None
                 continue
 
         je_dvosmisleno_ime = False
@@ -1053,6 +1044,8 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
 
         if je_all_caps:
             if _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
+                if len(kes) < MAX_KES_VELICINA:
+                    kes[dio] = None
                 continue
         elif rijec_lat[0].isupper():
             preskoci, je_dvosmisleno_ime, preskoci_exact_i_stems = _provjeri_ime_obicni_tekst(
@@ -1060,7 +1053,7 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             )
             if preskoci:
                 if not je_dvosmisleno_ime and len(kes) < MAX_KES_VELICINA:
-                    kes[dio] = dio
+                    kes[dio] = None
                 continue
 
         tekst_ijekavski, je_kontekstna = _prevedi_lat_rijec(
@@ -1072,11 +1065,11 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         else:
             izlaz = latinica_u_cirilicu(tekst_ijekavski) if je_cirilica else tekst_ijekavski
 
-        if not je_all_caps and not je_kontekstna and not je_dvosmisleno_ime and len(kes) < MAX_KES_VELICINA:
-            kes[dio] = izlaz
+        if not je_kontekstna and not je_dvosmisleno_ime and len(kes) < MAX_KES_VELICINA:
+            kes[dio] = None if izlaz == dio else izlaz
 
         tokeni[i] = izlaz
-    #T_PETLJA += time.time() - t2
+
     return "".join(tokeni)
 # --- OBRADA TEKSTA PISANOG VELIKIM SLOVIMA (NASLOVI I ALL CAPS PASUSI) ---
 
@@ -1090,37 +1083,27 @@ NIJE_PREZIME_IZUZECI = {
      'dedov',  'sneg', 'led', 'vetar', 'cvet', 'svet', 'vek', 'lek'
 }
 
-_MALA_SLOVA = frozenset("abcdefghijklmnopqrstuvwxyzčćžšđśабвгдђежзијклљмнњопрстћуфхцчџш")
-_VELIKA_SLOVA = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZČĆŽŠĐŚАБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ")
-
 def _je_all_caps_blok(blok):
-    if ('а' in blok or 'е' in blok or 'и' in blok or 'о' in blok or
-            'a' in blok or 'e' in blok or 'i' in blok or 'o' in blok):
-        return False
-    znakovi = set(blok)
-    if znakovi & _MALA_SLOVA:
-        return False
-    return bool(znakovi & _VELIKA_SLOVA)
-
+    return blok.isupper()
 
 def _izvuci_imena_i_prezimena(pasusi):
     pronadjena = set()
     pregledano = 0
     for p in pasusi:
-        if _je_all_caps_blok(p):
+        if p.isupper():
             continue
         pregledano += 1
         if pregledano > 50:
             break
         tokeni = RIJECI_REGEX.split(p)
-        for i, dio in enumerate(tokeni):
-            if i % 2 == 1 and dio:
-                rijec_lat = cirilica_u_latinicu(dio) if _ima_cir(dio) else dio
-                if _je_prvo_veliko(rijec_lat):
-                    if not _je_pocetak_recenice(tokeni, i):
-                        r_low = rijec_lat.lower()
-                        if not (r_low in DOZVOLJENI_VELIKO_SET):
-                            pronadjena.add(r_low)
+        for i in range(1, len(tokeni), 2):
+            dio = tokeni[i]
+            if dio and dio.istitle():
+                if not _je_pocetak_recenice(tokeni, i):
+                    rijec_lat = cirilica_u_latinicu(dio) if _ima_cir(dio) else dio
+                    r_low = rijec_lat.lower()
+                    if r_low not in DOZVOLJENI_VELIKO_SET:
+                        pronadjena.add(r_low)
     return pronadjena
 
 
@@ -1178,6 +1161,7 @@ def prevedi_cijeli_tekst(tekst):
             continue
 
         if _je_all_caps_blok(linija):
+
             isprazni_bafer()
             if poznata_imena is None:
                 poznata_imena = _izvuci_imena_i_prezimena(linije)
