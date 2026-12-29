@@ -659,7 +659,7 @@ PREKOMPAJLOVANE_FRAZE = None
 RIJEC_KES = {}
 CAPS_KES = {}
 _CAPS_KES_POTPIS = None
-MAX_KES_VELICINA = 15000
+MAX_KES_VELICINA = 35000
 
 def _je_pocetak_recenice(tokeni, indeks):
     """Provjerava da li je riječ na indeksu na početku teksta ili nakon . ! ? \n"""
@@ -868,9 +868,10 @@ def _izvuci_kontekst_prozor(tokeni, indeks):
 
 
 
+_STEMS_TACNO_4 = frozenset(k for k in STEMS if len(k) == 4)
 _STEMS_PO_4PREFIKSU = {}
 for _k in sorted(STEMS.keys(), key=len, reverse=True):
-    if len(_k) >= 4:
+    if len(_k) > 4:
         _STEMS_PO_4PREFIKSU.setdefault(_k[:4], []).append(_k)
 
 def _nadji_korijen(tekst_low):
@@ -878,13 +879,17 @@ def _nadji_korijen(tekst_low):
     if n < 4:
         return None, -1
     po_pref = _STEMS_PO_4PREFIKSU
+    tacno_4 = _STEMS_TACNO_4
     for i in range(n - 3):
-        kandidati = po_pref.get(tekst_low[i:i+4])
+        p4 = tekst_low[i:i+4]
+        kandidati = po_pref.get(p4)
         if kandidati:
             ostatak = tekst_low[i:]
             for k in kandidati:
                 if ostatak.startswith(k):
                     return k, i
+        if p4 in tacno_4:
+            return p4, i
     return None, -1
 
 
@@ -1006,7 +1011,8 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         if je_all_caps:
             if _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
                 continue
-        elif _je_veliko_slovo_str(rijec_lat[0]):
+        elif rijec_lat[0] != rijec_lat[0].lower():
+
             preskoci, je_dvosmisleno_ime, preskoci_exact_i_stems = _provjeri_ime_obicni_tekst(
                 rijec_lat, r_low, tokeni, i
             )
@@ -1041,6 +1047,11 @@ NIJE_PREZIME_IZUZECI = {
         'dečji',  'svetski',  'pesnički',  'mlečni',
      'dedov',  'sneg', 'led', 'vetar', 'cvet', 'svet', 'vek', 'lek'
 }
+
+ALL_CAPS_LINIJA_REGEX = re.compile(
+    r'^(?=[^a-zčćžšđа-шђјљњћџ]*[A-ZČĆŽŠĐŚА-ШЂЈЉЊЋЏ]{2})[^a-zčćžšđа-шђјљњћџ]+$',
+    re.MULTILINE
+)
 
 def _je_all_caps_blok(blok):
     return blok == blok.upper() and blok != blok.lower()
@@ -1091,15 +1102,26 @@ def _je_ime_ili_prezime_u_caps(r_low, poznata_imena):
 
 
 
+
 def prevedi_cijeli_tekst(tekst):
-    global T_FRAZE, T_SPLIT_RIJECI, T_PETLJA
     if not tekst:
         return tekst
 
-    T_FRAZE = 0.0
-    T_SPLIT_RIJECI = 0.0
-    T_PETLJA = 0.0
-    #t0 = time.time()
+    # Brzi prolaz: ako u cijelom dokumentu nema nijedne ALL CAPS linije, nema potrebe za splitlines()
+    if not ALL_CAPS_LINIJA_REGEX.search(tekst):
+        n = len(tekst)
+        if n <= 50000:
+            return zamijeni_rijeci(tekst)
+        rez = []
+        pos = 0
+        while pos < n:
+            kraj = tekst.find('\n', pos + 50000)
+            if kraj == -1:
+                rez.append(zamijeni_rijeci(tekst[pos:]))
+                break
+            rez.append(zamijeni_rijeci(tekst[pos:kraj + 1]))
+            pos = kraj + 1
+        return "".join(rez)
 
     linije = tekst.splitlines(True)
     poznata_imena = None
@@ -1108,6 +1130,7 @@ def prevedi_cijeli_tekst(tekst):
     bafer_duzina = [0]
 
     def isprazni_bafer():
+        
         if not obicni_bafer:
             return
         blok = "".join(obicni_bafer)
@@ -1116,13 +1139,12 @@ def prevedi_cijeli_tekst(tekst):
         rezultat.append(zamijeni_rijeci(blok))
 
     for linija in linije:
-        if not linija.strip():
+        if len(linija) < 3 or not linija.strip():
             obicni_bafer.append(linija)
             bafer_duzina[0] += len(linija)
             continue
 
         if _je_all_caps_blok(linija):
-
             isprazni_bafer()
             if poznata_imena is None:
                 poznata_imena = _izvuci_imena_i_prezimena(linije)
@@ -1134,9 +1156,7 @@ def prevedi_cijeli_tekst(tekst):
                 isprazni_bafer()
 
     isprazni_bafer()
-    #mjerenje = f"[Fraze: {T_FRAZE:.2f}s | SplitR: {T_SPLIT_RIJECI:.2f}s | Petlja: {T_PETLJA:.2f}s | UKUPNO: {time.time() - t0:.2f}s]\n\n"
-    #return mjerenje + "".join(rezultat)
-    return  "".join(rezultat)
+    return "".join(rezultat)
 
 if IMA_OS:
     def a_datoteku(ulaz, izlaz):
