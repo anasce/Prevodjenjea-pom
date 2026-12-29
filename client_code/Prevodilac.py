@@ -797,12 +797,6 @@ def _zamijeni_frazu_isjecak(izv, ekavski_words, ijekavski_words):
     return latinica_u_cirilicu(lat_zam) if je_cir else lat_zam
 
 
-def _pocinje_sa_nekim(tekst, prefiksi):
-    for p in prefiksi:
-        if tekst.startswith(p):
-            return True
-    return False
-
 
 
 
@@ -812,7 +806,9 @@ def _provjeri_ime_obicni_tekst(rijec_lat, r_low, tokeni, indeks):
         return False, False, False
 
     je_dozvoljeno = (r_low in DOZVOLJENI_VELIKO_SET) or r_low.startswith("veruj")
-    if je_dozvoljeno or not (r_low in IMENA_IZUZECI_SET or _pocinje_sa_nekim(r_low, IMENA_IZUZECI_PREFIKSI)):
+    if je_dozvoljeno or not (r_low in IMENA_IZUZECI_SET or r_low.startswith(IMENA_IZUZECI_PREFIKSI)):
+
+
         return False, False, False
 
     # U sredini rečenice: veliko slovo je sigurno vlastito ime
@@ -975,7 +971,7 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
             continue
 
         if not e_det(dio):
-            if not _pocinje_sa_nekim(dio.lower(), RIJECI_BEZ_E_PREFIKSI):
+            if not dio.lower().startswith(RIJECI_BEZ_E_PREFIKSI):
                 continue
 
         je_cirilica = bool(cir_det(dio))
@@ -986,7 +982,7 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         if not je_all_caps and rijec_lat == r_low and r_low in EXACT:
             zam = EXACT[r_low]
             izlaz = latinica_u_cirilicu(zam) if je_cirilica else zam
-            if kes is not None and izlaz != dio and len(kes) < MAX_KES_VELICINA:
+            if kes is not None and len(kes) < MAX_KES_VELICINA:
                 kes[dio] = izlaz
             tokeni[i] = izlaz
             continue
@@ -999,7 +995,10 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         else:
             nadjeni_korijen = _nadji_korijen(r_low)
             if nadjeni_korijen[0] is None:
+                if kes is not None and len(kes) < MAX_KES_VELICINA:
+                    kes[dio] = dio
                 continue
+
 
         je_dvosmisleno_ime = False
         preskoci_exact_i_stems = False
@@ -1023,13 +1022,14 @@ def zamijeni_rijeci(tekst, poznata_imena=None):
         else:
             izlaz = latinica_u_cirilicu(tekst_ijekavski) if je_cirilica else tekst_ijekavski
 
-        if kes is not None and izlaz != dio and not je_kontekstna and not je_dvosmisleno_ime:
+        if kes is not None and not je_kontekstna and not je_dvosmisleno_ime:
             if len(kes) < MAX_KES_VELICINA:
                 kes[dio] = izlaz
 
         tokeni[i] = izlaz
 
     return "".join(tokeni)
+
 # --- OBRADA TEKSTA PISANOG VELIKIM SLOVIMA (NASLOVI I ALL CAPS PASUSI) ---
 
 PREZIMENA_SUFIKSI_REGEX = re.compile(
@@ -1043,7 +1043,8 @@ NIJE_PREZIME_IZUZECI = {
 }
 
 def _je_all_caps_blok(blok):
-    return _je_veliko_slovo_str(blok)
+    return blok == blok.upper() and blok != blok.lower()
+
 
 def _izvuci_imena_i_prezimena(pasusi):
     pronadjena = set()
