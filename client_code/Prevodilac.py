@@ -564,7 +564,7 @@ LAT_U_CIR_MAPA = {
     'C': 'Ц', 'c': 'ц', 'Č': 'Ч', 'č': 'ч', 'Š': 'Ш', 'ш': 'ш'
 }
 
-_CIR_U_LAT_TRANS = {ord(k): v for k, v in CIR_U_LAT_MAPA.items()}
+_CIR_U_LAT_GET = CIR_U_LAT_MAPA.get
 LAT_U_CIR_REGEX = re.compile('|'.join(re.escape(k) for k in sorted(LAT_U_CIR_MAPA.keys(), key=len, reverse=True)))
 CIR_DETEKCIJA = re.compile(r'[Ѐ-ӿ]')
 FRAZE_OKIDACI = ('savet', 'bel', 'deda', 'snešk', 'snesk', 'mlečn', 'mlecn', 'već', 'vec', 'svetsk')
@@ -576,10 +576,12 @@ def _ima_cir(s):
     return bool(CIR_DETEKCIJA.search(s))
 
 def cirilica_u_latinicu(tekst):
-    t = tekst.translate(_CIR_U_LAT_TRANS)
+    get = _CIR_U_LAT_GET
+    t = "".join(get(c, c) for c in tekst)
     if 'С́' in t or 'с́' in t:
         t = t.replace('С́', 'Ś').replace('с́', 'ś')
     return t
+
 
 def latinica_u_cirilicu(tekst):
     return LAT_U_CIR_REGEX.sub(lambda m: LAT_U_CIR_MAPA[m.group(0)], tekst)
