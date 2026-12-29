@@ -586,7 +586,7 @@ RIJECI_BEZ_E_PREFIKSI = tuple(
 _ZASTICENI_PAROVI_OSNOVA = (
     ('crven', 'zvezd'),
     ('svet', 'kompjuter'),
-    ('železnic', 'srbij'),
+
 )
 
 ZASTICENI_PRVA = {}
@@ -725,58 +725,77 @@ FRAZE_INDEKS = None
 
 FRAZE_INDEKS_3 = None
 
-PREKOMPAJLOVANE_FRAZE = None
-
-def _get_prekompajlovane_fraze():
-    global PREKOMPAJLOVANE_FRAZE
-    if PREKOMPAJLOVANE_FRAZE is None:
-        lista = []
-        slova_pat = r"[a-zA-ZčćžšđČĆŽŠĐŚśЀ-ӿ]*"
-        spojnica = slova_pat + r"\s+"
+def _get_fraze_indeks():
+    global FRAZE_INDEKS_3
+    if FRAZE_INDEKS_3 is None:
+        indeks = {}
         for fraza, zamjena in sorted(STEM_FRAZE.items(), key=lambda x: len(x[0]), reverse=True):
-            ek_words = fraza.split()
-            ij_words = zamjena.split()
-            # Prvo slovo može biti veliko ili malo, ostala mala (izbjegava Skulpt re.IGNORECASE bug!)
-            regex_djelovi = []
-            for d in ek_words:
-                d_low = d.lower()
-                prvo = d_low[0]
-                prvo_up = prvo.upper()
-                if prvo != prvo_up:
-                    regex_djelovi.append("[" + prvo_up + prvo + "]" + re.escape(d_low[1:]))
-                else:
-                    regex_djelovi.append(re.escape(d_low))
-            pattern_str = r"\b" + spojnica.join(regex_djelovi) + slova_pat + r"\b"
-            lista.append((re.compile(pattern_str), [w.lower() for w in ek_words], [w.lower() for w in ij_words]))
-        PREKOMPAJLOVANE_FRAZE = lista
-    return PREKOMPAJLOVANE_FRAZE
-
-def _zamijeni_frazu_match_brzo(match, ekavski_words, ijekavski_words):
-    izv = match.group(0)
-    je_cir = '\u0400' <= izv[0] <= '\u04ff'
-    djelovi = RIJECI_REGEX.split(izv)
-    w_brojac = 0
-
-    for i in range(1, len(djelovi), 2):
-        tok = djelovi[i]
-        if tok and w_brojac < len(ekavski_words):
-            ek_cisto = ekavski_words[w_brojac]
-            nastavak = tok[len(ek_cisto):] if len(tok) >= len(ek_cisto) else ""
-            djelovi[i] = _sacuvaj_velika_slova(tok, ijekavski_words[w_brojac] + nastavak)
-            w_brojac += 1
-
-    lat_zam = "".join(djelovi)
-    return latinica_u_cirilicu(lat_zam) if je_cir else lat_zam
+            ek_words = fraza.lower().split()
+            ij_words = zamjena.lower().split()
+            kljuc3 = ek_words[0][:3]
+            if kljuc3 not in indeks:
+                indeks[kljuc3] = []
+            indeks[kljuc3].append((ek_words, ij_words))
+        FRAZE_INDEKS_3 = indeks
+    return FRAZE_INDEKS_3
 
 def _primijeni_fraze(tekst):
     t_low = tekst.lower()
     if not any(ok in t_low for ok in FRAZE_OKIDACI):
         return tekst
 
-    trenutna = tekst
-    for pattern, ek_words, ij_words in _get_prekompajlovane_fraze():
-        trenutna = pattern.sub(lambda m, ew=ek_words, iw=ij_words: _zamijeni_frazu_match_brzo(m, ew, iw), trenutna)
-    return trenutna
+    indeks = _get_fraze_indeks()
+    tokeni = RIJECI_REGEX.split(tekst)
+    n = len(tokeni)
+    promijenjeno = False
+
+    i = 1
+    while i < n:
+        tok = tokeni[i]
+        if len(tok) >= 3:
+            w0_lat = (cirilica_u_latinicu(tok) if CIR_DETEKCIJA.search(tok) else tok).lower()
+            kandidati = indeks.get(w0_lat[:3])
+
+            if kandidati:
+                for ek_words, ij_words in kandidati:
+                    if not w0_lat.startswith(ek_words[0]):
+                        continue
+                    broj_rijeci = len(ek_words)
+                    zadnji_indeks = i + (broj_rijeci - 1) * 2
+                    if zadnji_indeks >= n:
+                        continue
+
+                    samo_razmaci = True
+                    for s_idx in range(i + 1, zadnji_indeks, 2):
+                        if tokeni[s_idx].strip():
+                            samo_razmaci = False
+                            break
+                    if not samo_razmaci:
+                        continue
+
+                    poklapa_se = True
+                    for k in range(1, broj_rijeci):
+                        wk = tokeni[i + k * 2]
+                        wk_lat = (cirilica_u_latinicu(wk) if CIR_DETEKCIJA.search(wk) else wk).lower()
+                        if not wk_lat.startswith(ek_words[k]):
+                            poklapa_se = False
+                            break
+
+                    if poklapa_se:
+                        for k in range(broj_rijeci):
+                            idx_r = i + k * 2
+                            orig_r = tokeni[idx_r]
+                            je_cir = bool(CIR_DETEKCIJA.search(orig_r))
+                            orig_lat = cirilica_u_latinicu(orig_r) if je_cir else orig_r
+                            nastavak = orig_lat[len(ek_words[k]):] if len(orig_lat) >= len(ek_words[k]) else ""
+                            novi_lat = _sacuvaj_velika_slova(orig_lat, ij_words[k] + nastavak)
+                            tokeni[idx_r] = latinica_u_cirilicu(novi_lat) if je_cir else novi_lat
+                        promijenjeno = True
+                        i = zadnji_indeks
+                        break
+        i += 2
+
+    return "".join(tokeni) if promijenjeno else tekst
 
 def _zamijeni_frazu_isjecak(izv, ekavski_words, ijekavski_words):
     je_cir = bool(CIR_DETEKCIJA.search(izv))
@@ -829,6 +848,7 @@ def _provjeri_ime_obicni_tekst(rijec_lat, r_low, tokeni, indeks):
 
 def _izvuci_kontekst_prozor(tokeni, indeks):
     prozor = []
+    # Unazad do 4 riječi, ali stani na kraju prethodne rečenice
     brojac = 0
     for j in range(indeks - 1, -1, -1):
         tok = tokeni[j]
@@ -838,12 +858,13 @@ def _izvuci_kontekst_prozor(tokeni, indeks):
             if "." in tok or "!" in tok or "?" in tok or "\n" in tok:
                 break
         else:
-            w_lat = cirilica_u_latinicu(tok) if ('\u0400' <= tok[0] <= '\u04ff') else tok
+            w_lat = cirilica_u_latinicu(tok) if CIR_DETEKCIJA.search(tok) else tok
             prozor.append(w_lat.lower())
             brojac += 1
             if brojac >= 4:
                 break
 
+    # Unaprijed do 4 riječi, ali stani na kraju trenutne rečenice
     brojac = 0
     for j in range(indeks + 1, len(tokeni)):
         tok = tokeni[j]
@@ -853,13 +874,15 @@ def _izvuci_kontekst_prozor(tokeni, indeks):
             if "." in tok or "!" in tok or "?" in tok or "\n" in tok:
                 break
         else:
-            w_lat = cirilica_u_latinicu(tok) if ('\u0400' <= tok[0] <= '\u04ff') else tok
+            w_lat = cirilica_u_latinicu(tok) if CIR_DETEKCIJA.search(tok) else tok
             prozor.append(w_lat.lower())
             brojac += 1
             if brojac >= 4:
                 break
 
     return prozor
+
+
 
 
 
