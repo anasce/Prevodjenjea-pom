@@ -49,12 +49,13 @@ class Form1(Form1Template):
     dugmad_panel.add_component(self.kopiraj_btn)
     dugmad_panel.add_component(self.download_btn)
     dugmad_panel.add_component(self.broji_btn)
-    self.add_component(dugmad_panel)
+    self.content_panel.add_component(dugmad_panel)
 
     # Labela za statistiku (skrivena dok se ne klikne na ikonu)
     self.brojac_label = Label(text="", foreground="#666666", visible=False)
     self.vrijeme_prevoda = None
-    self.add_component(self.brojac_label)
+    self.content_panel.add_component(self.brojac_label)
+
 
   def ucitaj_txt(self, file, **event_args):
     if not file:
