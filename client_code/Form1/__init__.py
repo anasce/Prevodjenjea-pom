@@ -76,24 +76,25 @@ class Form1(Form1Template):
 
     self.column_panel_1.add_component(self.akcije_panel)
 
-    self.donji_razmak = Spacer(height=55)
-    self.column_panel_1.add_component(self.donji_razmak)
+    if random.random() < 0.25:
+      self.donji_razmak = Spacer(height=55)
+      self.column_panel_1.add_component(self.donji_razmak)
 
-    self.flow_desno = FlowPanel(align="right")
+      self.flow_desno = FlowPanel(align="right")
 
-    izabrana_ikona = random.choice(["fa:coffee", "fa:beer", "fa:glass", "fa:heart"])
+      izabrana_ikona = random.choice(["fa:coffee", "fa:beer", "fa:glass", "fa:heart"])
 
-    self.coffee_btn = Button(
-      text="Podrži nas ",
-      icon=izabrana_ikona,
-      icon_align="right",
-      role="primary-button",
-      bold=True
-    )
-    self.coffee_btn.set_event_handler("click", self.otvori_buymeacoffee)
+      self.coffee_btn = Button(
+        text="Podrži nas ",
+        icon=izabrana_ikona,
+        icon_align="right",
+        role="primary-button",
+        bold=True
+      )
+      self.coffee_btn.set_event_handler("click", self.otvori_buymeacoffee)
 
-    self.flow_desno.add_component(self.coffee_btn)
-    self.column_panel_1.add_component(self.flow_desno)
+      self.flow_desno.add_component(self.coffee_btn)
+      self.column_panel_1.add_component(self.flow_desno)
 
   def otvori_buymeacoffee(self, **event_args):
     anvil.js.window.open("https://patreon.com", "_blank")
